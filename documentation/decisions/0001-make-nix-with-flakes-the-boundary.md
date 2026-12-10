@@ -51,7 +51,7 @@ whatever state the machine starts from.
   which few developers know.
 - Bad, because Nix does not run natively on Windows,
   so a Windows workstation needs a Linux layer
-  ([ADR 0002](0002-host-the-linux-layer-on-windows-with-nixos-in-wsl.md)).
+  ([WSL](https://learn.microsoft.com/en-us/windows/wsl/install)).
 
 ### Confirmation
 

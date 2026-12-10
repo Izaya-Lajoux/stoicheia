@@ -2,7 +2,6 @@
 # run, and the commands that documentation/README.md lists. Nothing here builds the project:
 # the toolchain of toolchain/ runs the tools in this shell.
 {
-  config,
   lib,
   pkgs,
   inputs,
@@ -18,7 +17,6 @@ let
     "check"
     "fix"
     "bench"
-    "switch"
   ];
 
   width = lib.foldl' lib.max 0 (map lib.stringLength verbs);
@@ -87,7 +85,6 @@ in
     # What the toolchain accepts, from the declarations rather than a list kept by hand.
     TOOLCHAIN_TARGETS = lib.concatStringsSep " " targets;
     TOOLCHAIN_HOST_TARGET = hostTarget;
-    TOOLCHAIN_HOSTS = lib.concatStringsSep " " (lib.attrNames config.machines);
   };
 
   # The Git hooks, which the shell installs on entry: https://devenv.sh/git-hooks/

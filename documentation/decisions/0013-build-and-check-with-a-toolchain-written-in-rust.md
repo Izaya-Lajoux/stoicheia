@@ -21,7 +21,7 @@ on a workstation and in continuous integration?
 ## Decision Drivers
 
 - Nix stays at the edge of the project:
-  it provides the tools and declares the hosts, and nothing more.
+  it provides the tools, and nothing more.
 - A change to the code rebuilds only what it changes.
 - The same commands, with the same names,
   on a workstation and in continuous integration.
@@ -106,8 +106,6 @@ keeps its target:
 Cargo cross-compiles the game for Windows
 with the linker of MinGW-w64 that the development shell provides,
 and runs its tests under Wine.
-The hosts stay a Nix output
-([ADR 0010](0010-make-nix-with-devenv-the-boundary.md)).
 
 Revisit if the results of the workstation
 and of continuous integration diverge,

@@ -8,7 +8,6 @@ pub enum Verb {
     Check,
     Fix,
     Bench,
-    Switch,
 }
 
 /// A profile of Cargo.
@@ -25,15 +24,14 @@ pub enum Baseline {
     Compare(String),
 }
 
-/// One subject, for at most one target, package and host.
+/// One subject, for at most one target and one package.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Job {
     pub verb: Verb,
-    /// A check, an artifact, a benchmark, a binary or a host, named as the catalog names it.
+    /// A check, an artifact, a benchmark or a binary, named as the catalog names it.
     pub subject: String,
     pub target: Option<String>,
     pub package: Option<String>,
-    pub host: Option<String>,
     pub profile: Option<Profile>,
     pub filter: Option<String>,
     pub baseline: Option<Baseline>,

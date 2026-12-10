@@ -35,7 +35,7 @@ fn main() -> ExitCode {
     )
 }
 
-/// The targets and the hosts that nix/development.nix declares, and the workspace as Cargo reads
+/// The targets that nix/development.nix declares, and the workspace as Cargo reads
 /// it; with the packages of the toolchain.
 fn repository() -> Result<(Repository, Vec<String>), String> {
     let variable = |name: &str| {
@@ -58,7 +58,6 @@ fn repository() -> Result<(Repository, Vec<String>), String> {
         packages: Vec::new(),
         binaries: Vec::new(),
         benchmarks: Vec::new(),
-        hosts: words(variable("TOOLCHAIN_HOSTS")?),
     };
     let project = Path::new(metadata["workspace_root"].as_str().unwrap_or_default()).join(PROJECT);
     let mut toolchain_packages = Vec::new();

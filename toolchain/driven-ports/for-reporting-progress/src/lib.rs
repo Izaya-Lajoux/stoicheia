@@ -7,7 +7,7 @@ pub enum Results {
     Report,
     /// The paths of the artifacts: the result of build.
     Artifacts,
-    /// What the program prints to the terminal itself: the result of run, bench and switch.
+    /// What the program prints to the terminal itself: the result of run and bench.
     Program,
 }
 

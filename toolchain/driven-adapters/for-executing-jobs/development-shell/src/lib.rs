@@ -1,8 +1,8 @@
 //! Executes jobs with the tools that the development shell provides: Cargo and the tools of
-//! each check, on the files of the repository; Nix only for the hosts, which it declares.
+//! each check, on the files of the repository.
 //! nix/development.nix provides each tool, and the linker and the runner for Windows.
-//! What the tools print becomes the log of the job; a program that run or bench starts, and
-//! sudo, which may ask for a password, print to the terminal themselves.
+//! What the tools print becomes the log of the job; a program that run or bench starts prints
+//! to the terminal itself.
 
 use serde_json::Value;
 use std::io::Read;
@@ -58,15 +58,6 @@ impl ForExecutingJobs for DevelopmentShell {
                 command.arg("--output-file").arg(&page);
                 with_artifact(captured(vec![fetch(), command]), &page)
             }
-            (Verb::Build, "hosts") => {
-                let (outcome, system) = build_host(job);
-                match system {
-                    Some(system) => with_artifact(outcome, Path::new(&system)),
-                    None => outcome,
-                }
-            }
-            (Verb::Check, "tests.hosts") => build_host(job).0,
-            (Verb::Switch, _) => switch(job),
             (Verb::Check, subject) if subject.starts_with("format.") => check_format(job),
             _ => match commands(job) {
                 // What the binary or the benchmark prints is the result of run and bench.
@@ -167,71 +158,6 @@ fn build_binaries(mut command: Command) -> Outcome {
             log: format!("cargo: {error}\n"),
             ..Outcome::default()
         },
-    }
-}
-
-/// Builds the system of a host, and returns its store path with the outcome.
-fn build_host(job: &Job) -> (Outcome, Option<String>) {
-    let output = format!(
-        "outputs.hosts.{}",
-        job.host.as_deref().unwrap_or(&job.subject)
-    );
-    let mut command = Command::new("devenv");
-    command.args(["build", &output]);
-    unattended(&mut command);
-    let result = match command.output() {
-        Ok(result) => result,
-        Err(error) => {
-            return (
-                Outcome {
-                    log: format!("devenv: {error}\n"),
-                    ..Outcome::default()
-                },
-                None,
-            );
-        }
-    };
-    let mut log = String::from_utf8_lossy(&result.stderr).into_owned();
-    // devenv prints a JSON object: the store path of each attribute, by name.
-    let system = serde_json::from_slice::<Value>(&result.stdout)
-        .ok()
-        .and_then(|paths| paths[&output].as_str().map(str::to_owned));
-    if system.is_none() {
-        log.push_str(&format!("devenv: no store path for {output}\n"));
-    }
-    let succeeded = result.status.success() && system.is_some();
-    (
-        Outcome {
-            succeeded,
-            artifacts: Vec::new(),
-            log,
-        },
-        system.filter(|_| succeeded),
-    )
-}
-
-/// The two steps of nixos-rebuild switch:
-/// <https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd>
-fn switch(job: &Job) -> Outcome {
-    let (outcome, system) = build_host(job);
-    let Some(system) = system else {
-        return outcome;
-    };
-    let profile = [
-        "nix-env",
-        "--profile",
-        "/nix/var/nix/profiles/system",
-        "--set",
-        &system,
-    ];
-    let activation = [
-        format!("{system}/bin/switch-to-configuration"),
-        "switch".to_owned(),
-    ];
-    Outcome {
-        succeeded: succeeds(Command::new("sudo").args(profile))
-            && succeeds(Command::new("sudo").args(activation)),
-        ..outcome
     }
 }
 

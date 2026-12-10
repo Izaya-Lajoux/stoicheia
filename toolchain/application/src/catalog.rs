@@ -19,8 +19,6 @@ pub struct Subject {
     pub profiled: bool,
     /// It runs cases, so `--filter` applies.
     pub runs_cases: bool,
-    /// One job for each host.
-    pub per_host: bool,
 }
 
 const fn subject(name: &'static str) -> Subject {
@@ -31,7 +29,6 @@ const fn subject(name: &'static str) -> Subject {
         per_package: false,
         profiled: false,
         runs_cases: false,
-        per_host: false,
     }
 }
 
@@ -69,13 +66,6 @@ impl Subject {
     const fn runs_cases(self) -> Self {
         Self {
             runs_cases: true,
-            ..self
-        }
-    }
-
-    const fn per_host(self) -> Self {
-        Self {
-            per_host: true,
             ..self
         }
     }
@@ -120,14 +110,11 @@ pub const CHECKS: &[Subject] = &[
         .per_target()
         .compiled()
         .runs_cases(),
-    // The system of each host builds.
-    subject("tests.hosts").per_host(),
 ];
 
 /// What `build` produces.
 pub const ARTIFACTS: &[Subject] = &[
     subject("binaries").per_target().compiled(),
     subject("documentation").per_package(),
-    subject("hosts").per_host(),
     subject("licenses"),
 ];

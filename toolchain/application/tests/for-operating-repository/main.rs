@@ -22,7 +22,6 @@ fn repository(benchmarks: Vec<CargoTarget>) -> Repository {
             package: "game".to_owned(),
         }],
         benchmarks,
-        hosts: vec!["workstation".to_owned()],
     }
 }
 
@@ -79,11 +78,7 @@ fn check_with_no_subject_runs_every_check() {
     let executor = RecordingExecutor::default();
     operate(&Request::new(Verb::Check), &executor).unwrap();
     let jobs = executor.executed();
-    assert_eq!(jobs.len(), 27);
-    assert!(
-        jobs.iter()
-            .any(|job| job.subject == "tests.hosts" && job.host.as_deref() == Some("workstation"))
-    );
+    assert_eq!(jobs.len(), 26);
     assert!(jobs.iter().all(|job| job.verb == JobVerb::Check));
 }
 
@@ -128,7 +123,6 @@ fn a_target_narrows_the_subjects_that_depend_on_it() {
             pair("tests.unit", Some(WINDOWS)),
             pair("tests.integration", Some(WINDOWS)),
             pair("tests.documentation", Some(WINDOWS)),
-            pair("tests.hosts", None),
         ]
     );
 }
@@ -342,19 +336,6 @@ fn bench_with_no_benchmark_is_an_error() {
             .unwrap_err()
             .0,
         "no benchmark in the workspace"
-    );
-}
-
-#[test]
-fn switch_activates_a_declared_host_only() {
-    let executor = RecordingExecutor::default();
-    operate(&request(Verb::Switch, &["workstation"]), &executor).unwrap();
-    assert_eq!(executor.executed()[0].host.as_deref(), Some("workstation"));
-    assert_eq!(
-        operate(&request(Verb::Switch, &["laptop"]), &executor)
-            .unwrap_err()
-            .0,
-        "unknown host `laptop`; expected one of: workstation"
     );
 }
 

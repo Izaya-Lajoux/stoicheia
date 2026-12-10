@@ -8,7 +8,7 @@ date: 2026-12-06
 ## Context and Problem Statement
 
 The game runs on Windows itself
-([ADR 0002](0002-host-the-linux-layer-on-windows-with-nixos-in-wsl.md)),
+([WSL](https://learn.microsoft.com/en-us/windows/wsl/install)),
 while Nix builds everything else in the repository on Linux
 ([ADR 0001](0001-make-nix-with-flakes-the-boundary.md)).
 Rust offers two families of Windows targets:

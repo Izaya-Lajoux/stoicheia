@@ -4,6 +4,3 @@
 [files]
 # The content of the document is in French, and typos knows only English.
 extend-exclude = ["content/"]
-
-[default.extend-words]
-facter = "facter" # nixos-facter, which detects the hardware of a NixOS host.

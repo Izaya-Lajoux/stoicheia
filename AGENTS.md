@@ -2,7 +2,7 @@
 
 Stoicheia is a document, in `content/`,
 and the Rust program, in `source/`, that produces it.
-Nix, through devenv, declares its development shell and its hosts.
+Nix, through devenv, declares its development shell.
 A Rust toolchain, in `toolchain/`, builds and checks it
 with the tools of that shell.
 This file holds what an agent cannot learn from the repository,
