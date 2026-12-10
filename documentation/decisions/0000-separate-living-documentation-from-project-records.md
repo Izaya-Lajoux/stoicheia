@@ -7,7 +7,7 @@ date: 2026-12-06
 
 ## Context and Problem Statement
 
-The repository will hold the game for years,
+The project will last for years,
 and its code will keep changing.
 Two kinds of writing then live side by side:
 documentation that must stay true of the current code,

@@ -7,7 +7,7 @@ date: 2026-12-06
 
 ## Context and Problem Statement
 
-The game is written in Rust.
+The project is written in Rust.
 Rust publishes a stable release every six weeks
 and a nightly release every night,
 while a NixOS release receives only conservative updates.
@@ -83,7 +83,7 @@ In the development shell,
 
 Revisit if the package set of the operating system
 follows each Rust release,
-or if the game leaves Rust.
+or if the project leaves Rust.
 
 - [Rust book: how Rust is made and nightly Rust](https://doc.rust-lang.org/book/appendix-07-nightly-rust.html)
 - [rustup book: the toolchain file](https://rust-lang.github.io/rustup/overrides.html#the-toolchain-file)

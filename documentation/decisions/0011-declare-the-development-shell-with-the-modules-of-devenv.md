@@ -7,10 +7,10 @@ date: 2026-12-09
 
 ## Context and Problem Statement
 
-Developers need tools and libraries to work on the game;
+Developers need tools and libraries to work on the project;
 checks and delivery need the same ones to build it.
 Declared apart, the two drift,
-and the game builds on one machine and fails on another.
+and the project builds on one machine and fails on another.
 [ADR 0010](0010-make-nix-with-devenv-the-boundary.md)
 makes devenv the boundary, and devenv provides its own shell.
 What declares the tools and libraries that developers work with?
@@ -27,13 +27,13 @@ What declares the tools and libraries that developers work with?
 
 1. The shell of devenv, declared with its language modules,
    from the files that the build also reads
-2. The shell of devenv, derived from the package of the game
+2. The shell of devenv, derived from the package of the project
 
 ## Decision Outcome
 
 Chosen option: "The shell of devenv, declared with its language modules,
 from the files that the build also reads",
-because the language module of Rust and the build of the game
+because the language module of Rust and the build of the project
 read the same toolchain file under the same lock file,
 so the shell and the build get the same toolchain
 without code of the repository between them.
@@ -45,7 +45,7 @@ without code of the repository between them.
   without code of the repository.
 - Good, because the shell, its scripts, the formatters
   and the Git hooks come from one configuration.
-- Bad, because a library that the build of the game adds
+- Bad, because a library that the build of the project adds
   does not reach the shell by itself:
   the shell needs a declaration of its own,
   and the two can drift.
@@ -56,12 +56,12 @@ without code of the repository between them.
 
 In the development shell,
 `cargo` comes from the store path of the toolchain
-that the build of the game uses,
-and `devenv build outputs` builds the same game.
+that the build of the project uses,
+and `devenv build outputs` builds the same project.
 
 ## Pros and Cons of the Options
 
-### The shell of devenv, derived from the package of the game
+### The shell of devenv, derived from the package of the project
 
 - Good, because a dependency added to the build
   reaches the shell without a second declaration.
@@ -71,7 +71,7 @@ and `devenv build outputs` builds the same game.
 
 ## More Information
 
-Revisit if the shell and the build of the game drift,
+Revisit if the shell and the build of the project drift,
 such as a library that one has and the other lacks.
 
 - [devenv: languages](https://devenv.sh/languages/)

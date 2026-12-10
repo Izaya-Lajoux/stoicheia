@@ -7,7 +7,7 @@ date: 2026-12-06
 
 ## Context and Problem Statement
 
-Khôra will be developed, checked and delivered for years,
+The project will be developed, checked and delivered for years,
 on machines that change:
 workstations, continuous integration, hosted workspaces.
 Neither the operating system nor the editor of a workstation is settled.

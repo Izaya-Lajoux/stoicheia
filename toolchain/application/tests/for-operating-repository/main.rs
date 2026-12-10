@@ -16,10 +16,10 @@ fn repository(benchmarks: Vec<CargoTarget>) -> Repository {
     Repository {
         targets: vec![LINUX.to_owned(), WINDOWS.to_owned()],
         host_target: LINUX.to_owned(),
-        packages: vec!["engine".to_owned(), "game".to_owned()],
+        packages: vec!["reader".to_owned(), "writer".to_owned()],
         binaries: vec![CargoTarget {
-            name: "game".to_owned(),
-            package: "game".to_owned(),
+            name: "writer".to_owned(),
+            package: "writer".to_owned(),
         }],
         benchmarks,
     }
@@ -86,26 +86,26 @@ fn check_with_no_subject_runs_every_check() {
 fn a_package_and_a_filter_reach_the_job_in_the_default_profile_of_check() {
     let executor = RecordingExecutor::default();
     let request = Request {
-        packages: vec!["engine".to_owned()],
-        filter: Some("orbit".to_owned()),
+        packages: vec!["reader".to_owned()],
+        filter: Some("section".to_owned()),
         targets: vec![WINDOWS.to_owned()],
         ..request(Verb::Check, &["tests.unit"])
     };
     operate(&request, &executor).unwrap();
     let [job] = executor.executed().try_into().unwrap();
     assert_eq!(job.target.as_deref(), Some(WINDOWS));
-    assert_eq!(job.package.as_deref(), Some("engine"));
-    assert_eq!(job.filter.as_deref(), Some("orbit"));
+    assert_eq!(job.package.as_deref(), Some("reader"));
+    assert_eq!(job.filter.as_deref(), Some("section"));
     assert_eq!(job.profile, Some(JobProfile::Dev));
 }
 
 #[test]
 fn run_takes_the_machine_itself_by_default() {
     let executor = RecordingExecutor::default();
-    operate(&request(Verb::Run, &["game"]), &executor).unwrap();
+    operate(&request(Verb::Run, &["writer"]), &executor).unwrap();
     let [job] = executor.executed().try_into().unwrap();
     assert_eq!(job.target.as_deref(), Some(LINUX));
-    assert_eq!(job.package.as_deref(), Some("game"));
+    assert_eq!(job.package.as_deref(), Some("writer"));
 }
 
 #[test]
@@ -187,7 +187,7 @@ fn an_unknown_value_is_an_error() {
     };
     assert_eq!(
         operate(&request, &executor).unwrap_err().0,
-        "unknown package `nope`; expected one of: engine, game"
+        "unknown package `nope`; expected one of: reader, writer"
     );
 }
 
@@ -293,7 +293,7 @@ fn run_of_an_unknown_binary_is_an_error() {
         operate(&request(Verb::Run, &["nope"]), &executor)
             .unwrap_err()
             .0,
-        "unknown binary `nope`; expected one of: game"
+        "unknown binary `nope`; expected one of: writer"
     );
 }
 
@@ -302,12 +302,12 @@ fn bench_measures_every_benchmark_of_the_packages_chosen() {
     let executor = RecordingExecutor::default();
     let benchmarks = vec![
         CargoTarget {
-            name: "orbits".to_owned(),
-            package: "engine".to_owned(),
+            name: "parsing".to_owned(),
+            package: "reader".to_owned(),
         },
         CargoTarget {
             name: "frames".to_owned(),
-            package: "game".to_owned(),
+            package: "writer".to_owned(),
         },
     ];
     let reporter = RecordingReporter::default();
@@ -318,13 +318,13 @@ fn bench_measures_every_benchmark_of_the_packages_chosen() {
         repository(benchmarks),
     );
     let request = Request {
-        packages: vec!["engine".to_owned()],
+        packages: vec!["reader".to_owned()],
         ..Request::new(Verb::Bench)
     };
     toolchain.operate(&request).unwrap();
     assert_eq!(
         subjects_and_targets(&executor.executed()),
-        [pair("orbits", Some(LINUX))]
+        [pair("parsing", Some(LINUX))]
     );
 }
 
@@ -388,25 +388,25 @@ fn each_job_is_described_as_a_command_that_runs_it_alone() {
     };
     let run = Request {
         profile: Some(Profile::Release),
-        arguments: vec!["--seed".to_owned(), "a b".to_owned()],
-        ..request(Verb::Run, &["game"])
+        arguments: vec!["--title".to_owned(), "a b".to_owned()],
+        ..request(Verb::Run, &["writer"])
     };
     assert_eq!(
         describe(run),
         [format!(
-            "run game --target {LINUX} --profile release -- --seed 'a b'"
+            "run writer --target {LINUX} --profile release -- --title 'a b'"
         )]
     );
     let check = Request {
-        packages: vec!["engine".to_owned()],
-        filter: Some("orbit".to_owned()),
+        packages: vec!["reader".to_owned()],
+        filter: Some("section".to_owned()),
         targets: vec![WINDOWS.to_owned()],
         ..request(Verb::Check, &["tests.unit"])
     };
     assert_eq!(
         describe(check),
         [format!(
-            "check tests.unit --target {WINDOWS} --package engine --filter orbit"
+            "check tests.unit --target {WINDOWS} --package reader --filter section"
         )]
     );
 }
