@@ -1,6 +1,7 @@
 # Instructions for coding agents
 
-Stoicheia is a document, in `content/`, and the Rust program, in `source/`, that produces it.
+Stoicheia is a document, in `content/`,
+and the Rust program, in `source/`, that produces it.
 Nix, through devenv, declares its development shell and its hosts.
 A Rust toolchain, in `toolchain/`, builds and checks it
 with the tools of that shell.

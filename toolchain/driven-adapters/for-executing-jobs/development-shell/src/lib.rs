@@ -300,9 +300,13 @@ fn commands(job: &Job) -> Result<Vec<Command>, String> {
         )
         .into_iter()
         .collect(),
-        (Verb::Check, "lints.spelling") => on(Command::new("typos"), &repository_files(&[])?)
-            .into_iter()
-            .collect(),
+        // --force-exclude: typos.toml excludes some files even when they are named:
+        // https://github.com/crate-ci/typos/blob/master/docs/reference.md
+        (Verb::Check, "lints.spelling") => {
+            on(tool("typos", ["--force-exclude"]), &repository_files(&[])?)
+                .into_iter()
+                .collect()
+        }
         // actionlint checks the syntax of the workflows, and the scripts of their steps with
         // ShellCheck; zizmor, their security, without the network: https://docs.zizmor.sh/
         (Verb::Check, "lints.workflows") => vec![
@@ -352,11 +356,12 @@ fn commands(job: &Job) -> Result<Vec<Command>, String> {
             )]
         }
         (Verb::Fix, "lints.nix") => nix_lints("fix", "--edit")?,
-        (Verb::Fix, "lints.spelling") => {
-            on(tool("typos", ["--write-changes"]), &repository_files(&[])?)
-                .into_iter()
-                .collect()
-        }
+        (Verb::Fix, "lints.spelling") => on(
+            tool("typos", ["--force-exclude", "--write-changes"]),
+            &repository_files(&[])?,
+        )
+        .into_iter()
+        .collect(),
         // The fixes that zizmor deems safe; actionlint fixes nothing.
         (Verb::Fix, "lints.workflows") => vec![tool("zizmor", ["--offline", "--fix", ".github"])],
         (Verb::Fix, "dependencies.unused") => vec![tool("cargo-machete", ["--fix"])],
