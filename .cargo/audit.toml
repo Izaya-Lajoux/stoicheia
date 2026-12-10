@@ -1,0 +1,8 @@
+# https://github.com/rustsec/rustsec/blob/main/cargo-audit/audit.toml.example
+# The advisories of Cargo.lock, with one tool and one list of exceptions:
+# `check dependencies.advisories` against the database that devenv.lock pins,
+# .github/workflows/advisories.yml each day against the latest one.
+
+[advisories]
+# Each entry names the advisory, the crate that brings it in, and why it stays.
+ignore = []

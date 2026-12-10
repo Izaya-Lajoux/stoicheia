@@ -1,0 +1,1 @@
+La matrice des dépendances permises, la ligne dépendant de la colonne, lignes et colonnes rangées par rang. Aucun point ne tombe dans la zone grise, sauf entre bibliothèques, où R7 interdit le cycle : chaque autre dépendance descend, et le graphe est sans cycle, conséquence C2.

@@ -1,0 +1,150 @@
+//! What the edition requires before it produces anything: the content of the document,
+//! read into a model that knows nothing of the format it was written in.
+
+use std::fmt;
+
+/// Reads the content of the document.
+pub trait ForReadingContent {
+    /// The whole document, or the first place where the content cannot be read.
+    fn read(&self) -> Result<Document, ReadingError>;
+}
+
+/// A place where the content cannot be read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReadingError {
+    /// The file, as the reader names it.
+    pub file: String,
+    /// The line in that file, from 1; 0 when the error concerns the whole file.
+    pub line: usize,
+    pub message: String,
+}
+
+impl fmt::Display for ReadingError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{}:{}: {}", self.file, self.line, self.message)
+    }
+}
+
+impl std::error::Error for ReadingError {}
+
+/// The document: a cover, the sections that every page recalls, and chapters.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Document {
+    pub cover: Vec<Rubric>,
+    pub navigation: Vec<NavigationEntry>,
+    pub chapters: Vec<Chapter>,
+}
+
+impl Document {
+    /// Every section, in the order of the document.
+    pub fn sections(&self) -> impl Iterator<Item = &Section> {
+        self.chapters.iter().flat_map(|chapter| &chapter.sections)
+    }
+}
+
+/// A named text: a line of the cover, or a rubric of an entry.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Rubric {
+    pub name: String,
+    pub text: Vec<Inline>,
+}
+
+/// A section that every page recalls, and the label that recalls it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NavigationEntry {
+    pub section: String,
+    pub label: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Chapter {
+    pub title: String,
+    pub description: Vec<Inline>,
+    pub sections: Vec<Section>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Section {
+    /// The name that cross-references use; unique in the document.
+    pub identifier: String,
+    pub title: String,
+    pub subtitle: Vec<Inline>,
+    pub blocks: Vec<Block>,
+}
+
+/// A piece of text inside a line.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Inline {
+    Text(String),
+    Strong(Vec<Self>),
+    Emphasis(Vec<Self>),
+    /// What is written as is in a repository: a path, the name of a package, a keyword.
+    Code(String),
+    /// A formula, in the notation of the content: LaTeX.
+    Formula(String),
+    /// A reference to a section, by its identifier.
+    CrossReference(String),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Block {
+    Paragraph(Vec<Inline>),
+    List(Vec<ListItem>),
+    Table(Table),
+    Entry(Entry),
+    /// A figure, by the name of its data.
+    Figure(String),
+    /// Formulas on lines of their own, one per line, in LaTeX; `&=` marks the alignment.
+    DisplayFormula(Vec<String>),
+    Framed {
+        title: Vec<Inline>,
+        blocks: Vec<Self>,
+    },
+    Tree(Tree),
+    /// Blocks that the edition computes from the rest of the document, by the name of the computation.
+    Generated(String),
+    /// The outline of the document, which each edition draws from the chapters.
+    Outline,
+    /// A request for a new page; without effect in an edition that has no pages.
+    PageBreak,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListItem {
+    /// Its number, or nothing in a list without numbers.
+    pub number: Option<u32>,
+    pub text: Vec<Inline>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Table {
+    /// The share of the width that each column takes.
+    pub widths: Vec<f64>,
+    pub header: Vec<Vec<Inline>>,
+    pub rows: Vec<Vec<Vec<Inline>>>,
+}
+
+/// An entry of the nomenclature or a decision: a title, a verdict, rubrics.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Entry {
+    pub title: Vec<Inline>,
+    /// Its place in the tree of the repository; empty when it has none.
+    pub path: Vec<Inline>,
+    pub verdict: String,
+    pub rubrics: Vec<Rubric>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Tree {
+    pub caption: String,
+    pub lines: Vec<TreeLine>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TreeLine {
+    /// 0 for the root.
+    pub depth: usize,
+    pub name: String,
+    pub comment: Vec<Inline>,
+    pub strong: bool,
+}

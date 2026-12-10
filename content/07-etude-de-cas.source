@@ -1,0 +1,378 @@
+@chapter L’étude de cas | Une simulation gravitationnelle à N corps, du crible jusqu’à la suite de tests.
+
+@page cas-probleme | L’étude de cas | Le problème | Simuler N corps sous leur gravitation mutuelle, analyser leurs orbites, tout tester sans fichier ni écran
+
+Le cas met la méthode à l’épreuve sur un logiciel de calcul scientifique modeste, mais complet. Il est traité de bout en bout : crible, fiches, physique, arbre, ports, cas d’utilisation, packages, configurations, suite de tests. Les sept exigences suivantes définissent ce que le logiciel doit faire ; elles ne disent rien de son découpage.
+
+@cols 0.1 0.6 0.3
+| Numéro | Exigence | Vérifiée par |
+| 1 | Faire avancer $N$ corps soumis à la gravitation newtonienne, avec un intégrateur symplectique à pas constant. | Les scénarios 1 à 3 [[cas-tests]] |
+| 2 | Lire des conditions initiales désignées par un nom. | Le scénario 1 |
+| 3 | Sauvegarder un état et le reprendre à l’identique, bit à bit. | Le scénario 5 |
+| 4 | Publier les états de tous les corps après chaque $k$-ième pas. | Le scénario 6 |
+| 5 | Calculer les éléments orbitaux osculateurs de chaque corps par rapport au corps le plus massif. | Les scénarios 7 à 9 |
+| 6 | Se piloter par la ligne de commande ou par une fenêtre de bureau. | Les configurations [[cas-packages]] |
+| 7 | Se tester entièrement sans fichier, sans écran et sans réseau. | La suite de tests entière |
+
+**Unités.** Les tests travaillent en unités réduites, où $G = 1$ ; les fichiers peuvent porter des unités du Système international. Le système d’unités est un type du shared kernel [[cas-fiches-autres]].
+
+@page cas-crible | L’étude de cas | Le cas au crible | Treize composants : deux modules, deux policies, un shared kernel, une bibliothèque, des adapters, des configurators, une fusion
+
+**Les composants passés au crible.** Chaque ligne s’arrête à la première réponse positive ; un tiret marque une question qu’on n’a pas eu à poser.
+
+@cols 0.31 0.07 0.07 0.07 0.07 0.07 0.34
+| Composant | 1 | 2 | 3 | 4 | 5 | Forme |
+| Intégration du mouvement : état, pas, paramètres | non | non | non | non | non | **Module** `simulation/` |
+| Analyse orbitale : éléments osculateurs | non | non | non | non | non | **Module** `orbital-analysis/` |
+| Diagnostics de conservation | non | non | non | non | non | Fusionné dans `simulation/` : non orthogonal |
+| Évaluation des forces | non | non | non | non | oui | **Policy** de la simulation |
+| Schéma d’intégration | non | non | non | non | oui | **Policy** de la simulation |
+| Instant, état d’un corps, image, unités | non | non | non | oui | — | **Shared kernel** |
+| Algèbre vectorielle | non | non | oui | — | — | **Bibliothèque technique** |
+| Lecture des conditions initiales en fichier tabulé | oui | — | — | — | — | Driven adapter |
+| Stockage des instantanés | oui | — | — | — | — | Driven adapter |
+| Écriture des trajectoires et des éléments | oui | — | — | — | — | Driven adapters |
+| Envoi des images vers l’analyse | oui | — | — | — | — | Connecteur : son driven actor est un module |
+| Ligne de commande, fenêtre de bureau | oui | — | — | — | — | Driving adapters |
+| Assemblages « sans écran » et « bureau » | non | oui | — | — | — | Configurators |
+
+Les colonnes 1 à 5 sont les questions de la règle de classement [[crible-regle]] : 1 la technologie, 2 l’assemblage, 3 l’absence de règle du domaine, 4 le partage par accord, 5 la variation de règle.
+
+**Simulation et analyse : orthogonales.** Les quatre conditions tiennent.
+
+@cols 0.27 0.73
+| Condition | Constat |
+| Raisons de changer distinctes | La simulation change avec la loi de la dynamique ; l’analyse, avec les grandeurs orbitales qu’on veut lire. |
+| Écritures disjointes | $O(\text{simulation}) = \{\text{états des corps}, t, \text{paramètres}, E_0\}$, $O(\text{analyse}) = \{\text{table des éléments}\}$ : intersection vide. |
+| Tests séparés | L’analyse se teste avec des images écrites à la main ; la simulation, avec un test double à la place de l’analyse. |
+| Changements internes isolés | Le connecteur ne dépend que de deux ports et du shared kernel, règle R4. |
+
+**Sans historique, une prédiction.** Le dépôt n’a pas encore de versions ; on liste huit changements attendus et l’on note ce que chacun toucherait [[crible-couplage]]. Le couplage ainsi prédit se note $\hat{c}$.
+
+@cols 0.1 0.47 0.15 0.14 0.14
+| Numéro | Changement attendu | Intégration | Diagnostics | Analyse |
+| 1 | Ajouter l’adoucissement de Plummer | oui | oui | non |
+| 2 | Remplacer la somme directe par l’arbre de Barnes et Hut | oui | oui | non |
+| 3 | Passer à l’intégrateur de Yoshida d’ordre 4 | oui | non | non |
+| 4 | Ajouter une correction post-newtonienne au premier ordre | oui | oui | non |
+| 5 | Ajouter l’inclinaison et la longitude du nœud | non | non | oui |
+| 6 | Choisir le corps central par la masse | non | non | oui |
+| 7 | Estimer la période orbitale de chaque corps | non | non | oui |
+| 8 | Changer le système d’unités des fichiers | non | non | non |
+
+@math
+\hat{c}(\text{intégration}, \text{analyse}) = \tfrac{0}{7} = 0, \qquad \hat{c}(\text{intégration}, \text{diagnostics}) = \tfrac{3}{4} = 0{,}75
+@endmath
+
+Avec le seuil $s = 0{,}3$, l’analyse est orthogonale à l’intégration ; les diagnostics ne le sont pas, et ils fusionnent avec elle. Le changement 8 ne touche aucune des trois colonnes : il touche le shared kernel et les adapters de fichiers, et c’est précisément ce qui fait du système d’unités un type du shared kernel, modifié d’un commun accord.
+
+@edition mise-en-page: @figure case-coupling
+@edition mise-en-page: @endfigure
+
+@page cas-fiches-modules | L’étude de cas | Les fiches des deux modules | La simulation, core domain ; l’analyse orbitale, supporting subdomain
+
+**`simulation/`**
+
+@cols 0.25 0.75
+| Champ | Contenu |
+| Définition | Fait avancer dans le temps un système de $N$ corps soumis à leur gravitation mutuelle, et mesure ses grandeurs conservées. |
+| Forme | Module : sortie à la dernière question, orthogonal à l’analyse orbitale. |
+| Subdomain | Core domain. |
+| Place dans l’arbre | `simulation/` |
+| Raison de changer | La loi de la dynamique et la façon de l’intégrer. |
+| Possède | L’état des corps, le temps simulé, les paramètres, l’énergie initiale $E_0$. |
+| Lit | Les conditions initiales et les instantanés, par ses driven ports ; les types du shared kernel. |
+| Offre | `for-running-simulations` : préparer, avancer, lire les corps, lire les diagnostics, sauvegarder, reprendre [[cas-ports]]. |
+| Requiert | `for-reading-initial-conditions`, `for-storing-snapshots`, `for-publishing-frames`. |
+| Invariants | Pas de temps constant ; quantité de mouvement constante aux erreurs d’arrondi près avec la somme directe ; reprise identique bit à bit ; mêmes entrées, même résultat. |
+| Test d’orthogonalité | Sa suite de tests passe avec trois test doubles, sans l’analyse orbitale. |
+| Questions ouvertes | Un pas adaptatif pour les rencontres proches ? Il briserait la symplecticité du schéma à pas constant. |
+| Ce qui le réfuterait | Devoir écrire dans la table des éléments ; ou un changement prévu qui toucherait aussi l’analyse. |
+
+**`orbital-analysis/`**
+
+@cols 0.25 0.75
+| Champ | Contenu |
+| Définition | Calcule, à partir des états successifs d’un système de corps, les éléments orbitaux osculateurs de chaque corps par rapport au corps le plus massif. |
+| Forme | Module : sortie à la dernière question, orthogonal à la simulation. |
+| Subdomain | Supporting subdomain. |
+| Place dans l’arbre | `orbital-analysis/` |
+| Raison de changer | Les grandeurs orbitales qu’on veut lire. |
+| Possède | La table des éléments, par corps et par instant. |
+| Lit | Les images reçues par son driving port ; les types du shared kernel. |
+| Offre | `for-analysing-orbits` : enregistrer une image, lire les éléments d’un corps. |
+| Requiert | `for-publishing-elements`. |
+| Invariants | Pour une orbite liée, $\mathcal{E} < 0$, on a $a > 0$ et $0 \le e < 1$ ; les éléments d’un état ne dépendent que de cet état. |
+| Test d’orthogonalité | Sa suite de tests passe avec des images écrites à la main, sans la simulation. |
+| Questions ouvertes | Quel corps central quand deux masses sont égales ? Ce document choisit le plus petit identifiant. Faut-il traiter les orbites non liées ? |
+| Ce qui le réfuterait | Devoir calculer des forces : elle empiéterait sur la simulation. |
+
+@page cas-fiches-autres | L’étude de cas | Les fiches de quatre autres composants | Deux policies, un shared kernel, une bibliothèque technique
+
+@cols 0.2 0.4 0.4
+| Champ | Évaluation des forces | Schéma d’intégration |
+| Forme | Policy de la simulation, question 5 | Policy de la simulation, question 5 |
+| Définition | Calcule l’accélération de chaque corps à partir des positions et des masses. | Fait passer l’état d’un instant au suivant, à pas constant, à partir d’une évaluation des forces. |
+| Réalisations | Somme directe, en $O(N^2)$ ; arbre de Barnes et Hut (1986), en $O(N \log N)$, réglé par un angle d’ouverture $\theta$. | Saute-mouton « kick-drift-kick », d’ordre 2 ; composition de Yoshida (1990), d’ordre 4. |
+| Invariants | Somme directe : $\sum_i m_i \mathbf{a}_i = \mathbf{0}$ aux erreurs d’arrondi près. | Symétrique en temps ; erreur d’énergie bornée, sans dérive séculaire (Hairer, Lubich et Wanner, 2006). |
+| Ce qui le réfuterait | Garder un arbre d’un pas au suivant : elle posséderait des données. | Un pas variable : la symplecticité se perdrait. |
+
+@cols 0.2 0.4 0.4
+| Champ | Shared kernel | Algèbre vectorielle |
+| Forme | Shared kernel, question 4 | Bibliothèque technique, question 3 |
+| Place dans l’arbre | `shared-kernel/` | `technical-libraries/vector-algebra/` |
+| Contenu | L’instant ; l’identifiant d’un corps ; l’état d’un corps $(\text{identifiant}, m, \mathbf{r}, \mathbf{v})$ ; l’image $(t, \text{états})$ ; le système d’unités et la constante $G$. | Les vecteurs à trois composantes réelles : somme, produit par un scalaire, produits scalaire et vectoriel, norme. |
+| Raison de changer | Un accord entre la simulation et l’analyse. | Aucune règle du domaine : un package externe la remplacerait. |
+| Invariants | Aucune logique ; aucune dépendance, règle R6. | $\mathbf{u} \times \mathbf{u} = \mathbf{0}$ et $\mathbf{u} \cdot (\mathbf{u} \times \mathbf{v}) = 0$ aux erreurs d’arrondi près, vérifiés par des tests fondés sur des propriétés (Claessen et Hughes, 2000). |
+| Ce qui le réfuterait | Un type qui n’intéresse qu’un seul module. | Une opération qui suppose un sens physique, comme une force. |
+
+**Le type vecteur.** Les règles R6 et R7 interdisent au shared kernel de dépendre de la bibliothèque, et à la bibliothèque de dépendre du shared kernel. L’état d’un corps porte donc $\mathbf{r}$ et $\mathbf{v}$ comme des triplets de réels du langage, et la bibliothèque calcule sur ces triplets. La décision D7 dit quand lever cette contrainte [[decisions-interaction]].
+
+@page cas-physique | L’étude de cas | La physique à l’intérieur | Les formules que contiennent les deux applications ; aucune ne traverse un port
+
+**Les accélérations.** La somme directe, avec l’adoucissement de Plummer, qui évite la divergence des rencontres proches au prix d’une longueur $\varepsilon$ (Aarseth, 2003) :
+
+@math
+\mathbf{a}_i = G \sum_{j \neq i} m_j \, \frac{\mathbf{r}_j - \mathbf{r}_i}{\left(\lVert \mathbf{r}_j - \mathbf{r}_i \rVert^2 + \varepsilon^2\right)^{3/2}}
+@endmath
+
+L’arbre de Barnes et Hut (1986) remplace un groupe de corps contenu dans une cellule de taille $\ell$, vue à la distance $d$, par sa masse totale placée en son centre de masse, dès que $\ell / d < \theta$. Plus $\theta$ est petit, plus le calcul est exact et lent.
+
+**Le saute-mouton « kick-drift-kick ».** Une demi-impulsion, un déplacement, une demi-impulsion. Le schéma est symplectique et d’ordre 2 ; il ne coûte qu’une évaluation des forces par pas, car $\mathbf{a}(\mathbf{r}_{n+1})$ sert aussi au demi-pas suivant (Verlet, 1967 ; Hairer, Lubich et Wanner, 2006).
+
+@math
+\mathbf{v}_{n+\frac12} = \mathbf{v}_n + \tfrac{\Delta t}{2}\,\mathbf{a}(\mathbf{r}_n), \qquad \mathbf{r}_{n+1} = \mathbf{r}_n + \Delta t\,\mathbf{v}_{n+\frac12}, \qquad \mathbf{v}_{n+1} = \mathbf{v}_{n+\frac12} + \tfrac{\Delta t}{2}\,\mathbf{a}(\mathbf{r}_{n+1})
+@endmath
+
+@figure kick-drift-kick
+@endfigure
+
+**La composition de Yoshida.** Trois pas de saute-mouton, de durées $w_1 \Delta t$, $w_0 \Delta t$ et $w_1 \Delta t$, donnent un schéma symplectique d’ordre 4 (Yoshida, 1990). Le pas central est négatif.
+
+@math
+w_1 = \frac{1}{2 - 2^{1/3}}, \qquad w_0 = -\frac{2^{1/3}}{2 - 2^{1/3}}, \qquad 2 w_1 + w_0 = 1
+@endmath
+
+**Les diagnostics de la simulation.**
+
+@math
+E = \sum_i \tfrac12 m_i \lVert \mathbf{v}_i \rVert^2 \;-\; G \sum_{i<j} \frac{m_i m_j}{\sqrt{\lVert \mathbf{r}_i - \mathbf{r}_j \rVert^2 + \varepsilon^2}}, \qquad \mathbf{P} = \sum_i m_i \mathbf{v}_i, \qquad \mathbf{L} = \sum_i m_i\, \mathbf{r}_i \times \mathbf{v}_i
+@endmath
+
+Avec la somme directe, la force est calculée une fois par paire, puis appliquée avec deux signes opposés : $\mathbf{P}$ ne varie que par les erreurs d’arrondi. L’arbre de Barnes et Hut ne respecte pas l’action et la réaction : la quantité de mouvement n’y est conservée qu’approximativement.
+
+**Les éléments de l’analyse orbitale.** Pour un corps $i$ et le corps central $c$, avec $\mu = G(m_c + m_i)$, la position relative $\mathbf{r} = \mathbf{r}_i - \mathbf{r}_c$ et la vitesse relative $\mathbf{v} = \mathbf{v}_i - \mathbf{v}_c$ (Murray et Dermott, 1999) :
+
+@math
+\mathcal{E} = \frac{\lVert \mathbf{v} \rVert^2}{2} - \frac{\mu}{\lVert \mathbf{r} \rVert}, \qquad \mathbf{h} = \mathbf{r} \times \mathbf{v}, \qquad a = -\frac{\mu}{2 \mathcal{E}}, \qquad e = \sqrt{1 + \frac{2 \mathcal{E} \lVert \mathbf{h} \rVert^2}{\mu^2}}, \qquad T = 2\pi \sqrt{\frac{a^3}{\mu}}
+@endmath
+
+Les éléments sont osculateurs : ce sont ceux de l’orbite à deux corps qui passerait par l’état présent. L’énergie orbitale spécifique s’écrit $\mathcal{E}$ pour ne pas la confondre avec la longueur d’adoucissement $\varepsilon$. Sous la racine, une valeur négative due aux arrondis est ramenée à zéro, ce qui garantit $e \ge 0$.
+
+@page cas-arbre | L’étude de cas | L’arbre instancié | Le gabarit rempli : deux modules, un shared kernel, une bibliothèque, deux configurators
+
+@rawtree[le gabarit instancié pour le cas]
+gravitational-simulation/
+├── simulation/
+│   ├── application/                              # état, intégrateur, forces, diagnostics
+│   │   └── tests/
+│   │       └── for-running-simulations/          # orbites connues, refus, reprise
+│   ├── driving-ports/
+│   │   └── for-running-simulations/
+│   ├── driven-ports/
+│   │   ├── for-reading-initial-conditions/
+│   │   ├── for-storing-snapshots/
+│   │   └── for-publishing-frames/
+│   ├── driving-adapters/
+│   │   └── for-running-simulations/
+│   │       ├── command-line/
+│   │       └── desktop-window/
+│   └── driven-adapters/
+│       ├── for-reading-initial-conditions/
+│       │   ├── test-double/
+│       │   └── comma-separated-values/
+│       ├── for-storing-snapshots/
+│       │   ├── test-double/
+│       │   └── hierarchical-data-format/
+│       └── for-publishing-frames/
+│           ├── test-double/
+│           ├── comma-separated-values/
++│           └── orbital-analysis/                 # connecteur vers l’analyse
+├── orbital-analysis/
+│   ├── application/                              # éléments osculateurs
+│   │   └── tests/
+│   │       └── for-analysing-orbits/             # orbites képlériennes écrites à la main
+│   ├── driving-ports/
+│   │   └── for-analysing-orbits/
+│   ├── driven-ports/
+│   │   └── for-publishing-elements/
+│   └── driven-adapters/
+│       └── for-publishing-elements/
+│           ├── test-double/
+│           └── comma-separated-values/
+├── shared-kernel/                                # instant, état d’un corps, image, unités
+├── technical-libraries/
+│   └── vector-algebra/
+└── configurators/
+    ├── headless/                                 # ligne de commande, fichiers, analyse
+    └── desktop/                                  # fenêtre, fichiers
+@endtree
+
+@cols 0.3 0.7
+| Paramètre | Valeur dans le cas |
+| `<system>` | `gravitational-simulation` |
+| `<module>` | `simulation`, `orbital-analysis` |
+| `<driving-purpose>` | `running-simulations`, `analysing-orbits` |
+| `<driven-purpose>` | `reading-initial-conditions`, `storing-snapshots`, `publishing-frames`, `publishing-elements` |
+| `<technology>` | `command-line`, `desktop-window`, `comma-separated-values`, `hierarchical-data-format` |
+| `<other-module>` | `orbital-analysis`, dans le connecteur |
+| `<library>` | `vector-algebra` |
+| `<configuration>` | `headless`, `desktop` |
+
+L’analyse orbitale n’a pas de driving adapter : le connecteur est son seul usage réel, ce que la règle R9 admet.
+
+@page cas-ports | L’étude de cas | Les ports | Six ports, leurs opérations, leurs refus
+
+Les types que les deux modules partagent viennent du shared kernel : instant, état d’un corps, image ; les autres, comme les paramètres ou les éléments, sont définis dans leur port. Les noms d’opérations sont ceux du code.
+
+**`simulation/driving-ports/for-running-simulations/`**, réalisé par l’application de la simulation.
+
+@cols 0.19 0.33 0.26 0.22
+| Opération | Entrée | Sortie | Refus |
+| `prepare` | Nom des conditions initiales ; $\Delta t$, $\varepsilon$, $k$ ; choix des deux policies | Identifiant de simulation | Nom inconnu ; $\Delta t \le 0$ ; $\varepsilon < 0$ ; $k = 0$ |
+| `advance` | Identifiant ; durée simulée $D > 0$ | Temps atteint ; $n = \lceil D / \Delta t \rceil$ pas | Identifiant inconnu ; $D \le 0$ |
+| `bodies` | Identifiant | États des corps au temps courant | Identifiant inconnu |
+| `diagnostics` | Identifiant | $E$, $\lvert E - E_0 \rvert / \lvert E_0 \rvert$, $\mathbf{P}$, $\mathbf{L}$ | Identifiant inconnu |
+| `save_snapshot` | Identifiant ; nom | Accepté | Identifiant inconnu ; refusé par le stockage |
+| `restore_snapshot` | Nom | Identifiant | Instantané absent |
+
+Le temps atteint dépasse la durée demandée d’au plus $\Delta t$ : un dernier pas raccourci romprait le pas constant dont dépend l’absence de dérive de l’énergie.
+
+**Les driven ports de la simulation.**
+
+@cols 0.36 0.16 0.26 0.22
+| Port | Opération | Entrée | Sortie |
+| `for-reading-initial-conditions` | `read` | Nom | États des corps, ou absent |
+| `for-storing-snapshots` | `write` | Nom ; $(t, \text{paramètres}, \text{états}, E_0)$ | Accepté ou refusé |
+| `for-storing-snapshots` | `read` | Nom | Instantané, ou absent |
+| `for-publishing-frames` | `publish` | Image $(t, \text{états})$, après chaque $k$-ième pas | Rien |
+
+**Les ports de l’analyse orbitale.**
+
+@cols 0.36 0.16 0.26 0.22
+| Port | Opération | Entrée | Sortie |
+| `for-analysing-orbits` | `record_frame` | Image | Rien ; publie les éléments de chaque corps autre que le central |
+| `for-analysing-orbits` | `elements` | Identifiant d’un corps ; instant | $(a, e, \mathcal{E}, \lVert \mathbf{h} \rVert, T)$, ou absent |
+| `for-publishing-elements` | `publish` | Instant ; éléments de chaque corps autre que le central, avec son identifiant | Rien |
+
+@page cas-interieur | L’étude de cas | L’intérieur de la simulation | Huit cas d’utilisation en deux couches ; deux invariants tenus par un type, un par un refus, deux par un test ; une boucle à pas fixe ; aucun entity component system
+
+Le cas suit la section sur l’intérieur d’une application [[gabarit-interieur]] et celle sur les données et le temps [[gabarit-donnees]]. Chaque opération d’un driving port est un cas d’utilisation ; la simulation en compte six, l’analyse orbitale deux.
+
+@rawtree[l’intérieur de la simulation]
+simulation/application/
+└── src/
+    ├── domain/                         # état des corps, deux policies, diagnostics
+    └── use_cases/
+        └── for_running_simulations/    # six cas d’utilisation
+@endtree
+
+@cols 0.21 0.1 0.4 0.29
+| Cas d’utilisation | Exigence | Ce qu’il coordonne dans le domaine | Driven port appelé |
+| Préparer, `prepare` | 1, 2 | Construit l’état des corps, fixe les paramètres et les deux policies, calcule $E_0$. | `for-reading-initial-conditions` |
+| Avancer, `advance` | 1, 4 | Applique le schéma d’intégration un nombre entier de pas. | `for-publishing-frames`, après chaque $k$-ième pas |
+| Lire les corps, `bodies` | 6 | Rend l’état courant. | Aucun |
+| Lire les diagnostics, `diagnostics` | 1 | Calcule $E$, $\mathbf{P}$ et $\mathbf{L}$, et l’écart à $E_0$. | Aucun |
+| Sauvegarder, `save_snapshot` | 3 | Réunit le temps, les paramètres, les états et $E_0$. | `for-storing-snapshots` |
+| Reprendre, `restore_snapshot` | 3 | Reconstruit l’état à l’identique. | `for-storing-snapshots` |
+| Enregistrer une image, `record_frame` | 5 | Choisit le corps central, calcule les éléments de chaque autre corps. | `for-publishing-elements` |
+| Lire les éléments, `elements` | 5 | Lit la table des éléments. | Aucun |
+
+Les six premiers vivent dans `simulation/application/`, les deux derniers dans `orbital-analysis/application/`. Aucun ne porte une règle du domaine : la loi de la dynamique, le schéma et les diagnostics sont dans `domain`. Le cas est petit ; les deux couches y sont montrées pour l’exemple, et la réfutation de la section vaut pour lui.
+
+**Les invariants, par moyen.**
+
+@cols 0.34 0.36 0.3
+| Invariant | Moyen | Place |
+| $\Delta t > 0$, $\varepsilon \ge 0$, $k \ge 1$ | Un contrôle à l’exécution : le refus de `prepare` [[cas-ports]]. Un type par paramètre, construit par l’appelant, le remplacerait ; le scénario 4 éprouverait alors ce constructeur. | Le port `for-running-simulations` |
+| Un identifiant de simulation ne se prend pas pour un identifiant de corps | Deux *newtypes*. | Le port ; le shared kernel |
+| Une grandeur ne change pas d’unités en passant d’un module à l’autre | Le système d’unités est un type [[cas-fiches-autres]]. | Le shared kernel |
+| La quantité de mouvement se conserve aux erreurs d’arrondi près, avec la somme directe ; une reprise est identique bit à bit | Un test pour chacun : aucun type ne les exprime. | La suite de tests [[cas-tests]] |
+
+**Les données.** Le domaine de la simulation range l’état des corps en structure de tableaux : les identifiants, les positions, les vitesses et les masses, chacun dans son tableau, puisque l’évaluation des forces ne lit que les positions et les masses. Les états qui traversent un port gardent un état par corps ; la conversion se fait à chaque traversée : à `prepare`, à `bodies`, à la sauvegarde, à la reprise, et à la publication, une fois tous les $k$ pas, où `publish` passe l’image entière. Ce choix n’est pas mesuré. Ce qui le réfuterait : une mesure, sur le dépôt, qui donne le même temps avec un tableau de structures.
+
+**Aucun entity component system.** Le cas n’a qu’une sorte d’*entity*, le corps : un tableau par champ suffit.
+
+**La boucle.** L’adapter `desktop-window` tient la boucle que le package de fenêtrage réclame. Il accumule le temps écoulé ; dès qu’il tient au moins un pas $\Delta t$, il appelle `advance` pour la durée des pas entiers accumulés, et compte ce qui lui reste d’après le temps atteint que rend `advance`. Il lit ensuite `bodies` et dessine le dernier état calculé, sans interpoler. L’adapter `command-line` appelle `advance` une fois. Dans les deux cas, le pas reste celui que `prepare` a fixé.
+
+@page cas-packages | L’étude de cas | Les packages et les configurations | Vingt-trois packages, chacun avec ses dépendances permises ; deux configurations
+
+@figure case
+@endfigure
+
+@cols 0.56 0.32 0.12
+| Package | Dépend de, dans le dépôt | Packages externes $L_x$ |
+| `shared-kernel` | rien | aucun |
+| `technical-library-vector-algebra` | rien | aucun |
+| `simulation-driving-port-for-running-simulations` | `shared-kernel` | aucun |
+| `simulation-driven-port-for-reading-initial-conditions` | `shared-kernel` | aucun |
+| `simulation-driven-port-for-storing-snapshots` | `shared-kernel` | aucun |
+| `simulation-driven-port-for-publishing-frames` | `shared-kernel` | aucun |
+| `simulation-application` | ses quatre ports, `shared-kernel`, `technical-library-vector-algebra` ; en test, ses trois test doubles | aucun |
+| `simulation-driving-adapter-for-running-simulations-command-line` | son port, `shared-kernel` | `clap` |
+| `simulation-driving-adapter-for-running-simulations-desktop-window` | son port, `shared-kernel` | `winit`, `wgpu` |
+| `simulation-driven-adapter-for-reading-initial-conditions-test-double` | son port, `shared-kernel` | aucun |
+| `simulation-driven-adapter-for-reading-initial-conditions-comma-separated-values` | son port, `shared-kernel` | `csv` |
+| `simulation-driven-adapter-for-storing-snapshots-test-double` | son port, `shared-kernel` | aucun |
+| `simulation-driven-adapter-for-storing-snapshots-hierarchical-data-format` | son port, `shared-kernel` | `hdf5` |
+| `simulation-driven-adapter-for-publishing-frames-test-double` | son port, `shared-kernel` | aucun |
+| `simulation-driven-adapter-for-publishing-frames-comma-separated-values` | son port, `shared-kernel` | `csv` |
+| `simulation-driven-adapter-for-publishing-frames-orbital-analysis` | son port, `orbital-analysis-driving-port-for-analysing-orbits`, `shared-kernel` | aucun |
+| `orbital-analysis-driving-port-for-analysing-orbits` | `shared-kernel` | aucun |
+| `orbital-analysis-driven-port-for-publishing-elements` | `shared-kernel` | aucun |
+| `orbital-analysis-application` | ses deux ports, `shared-kernel`, `technical-library-vector-algebra` ; en test, son test double | aucun |
+| `orbital-analysis-driven-adapter-for-publishing-elements-test-double` | son port, `shared-kernel` | aucun |
+| `orbital-analysis-driven-adapter-for-publishing-elements-comma-separated-values` | son port, `shared-kernel` | `csv` |
+| `configurator-headless` | ce qu’il branche | aucun |
+| `configurator-desktop` | ce qu’il branche | aucun |
+
+Le compte se vérifie par la formule du choix « un package par port » [[gabarit-choix]] : $14$ pour la simulation, $5$ pour l’analyse, plus le shared kernel, la bibliothèque et les deux configurators, soit $23$.
+
+@cols 0.31 0.23 0.23 0.23
+| Port | `headless` | `desktop` | Harnais de test |
+| `for-running-simulations` | `command-line` | `desktop-window` | Appel direct |
+| `for-reading-initial-conditions` | `comma-separated-values` | `comma-separated-values` | `test-double` |
+| `for-storing-snapshots` | `hierarchical-data-format` | `hierarchical-data-format` | `test-double` |
+| `for-publishing-frames` | `orbital-analysis`, le connecteur | `comma-separated-values` | `test-double` |
+| `for-analysing-orbits` | Appelé par le connecteur | Non branché | Appel direct |
+| `for-publishing-elements` | `comma-separated-values` | Non branché | `test-double` |
+
+Le package externe de fenêtrage `winit` exige la boucle d’événements sur le fil principal (winit, 2026) : `configurator-desktop` reste le programme, mais cède cette boucle à l’adapter `desktop-window`, comme le prévoit le choix correspondant [[gabarit-choix]].
+
+@page cas-tests | L’étude de cas | La suite de tests | Neuf scénarios chiffrés, sans fichier ni écran ; chaque tolérance est un choix déclaré
+
+Les scénarios 1 à 6 vivent dans `simulation/application/tests/for-running-simulations/`, les scénarios 7 et 8 dans `orbital-analysis/application/tests/for-analysing-orbits/`. Chacun branche des test doubles sur les driven ports et appelle le driving port directement. Le scénario 9 relie les deux modules par le connecteur ; il vit dans les tests de `configurator-headless`, avec des test doubles à la place des fichiers.
+
+@cols 0.09 0.24 0.35 0.32
+| Numéro | Scénario | Conditions | Attendu |
+| 1 | Orbite circulaire à deux corps | $G = 1$ ; $m_1 = m_2 = \tfrac12$ ; séparation $1$, vitesse relative $1$ ; $\Delta t = 2\pi / 1000$ ; durée $2\pi$, une période | Positions revenues à moins de $10^{-3}$ ; $\lvert \Delta E / E_0 \rvert < 10^{-4}$ |
+| 2 | Huit à trois corps (Chenciner et Montgomery, 2000) | $\Delta t = 10^{-3}$ ; dix périodes ; somme directe | $\lvert \Delta E / E_0 \rvert < 10^{-4}$ sur toute la durée ; $\lVert \mathbf{P}(t) - \mathbf{P}(0) \rVert < 10^{-10}$ |
+| 3 | Ordre de convergence | Le scénario 1, avec $\Delta t$ puis $\Delta t / 2$ | L’erreur de position est divisée par un nombre entre 3 et 5 avec le saute-mouton, entre 12 et 20 avec Yoshida : ordres 2 et 4 |
+| 4 | Refus | $\Delta t = 0$ ; nom inconnu ; identifiant inconnu | Refus nommé ; état inchangé |
+| 5 | Sauvegarde puis reprise | `save_snapshot`, `restore_snapshot`, puis `advance` | Même état qu’un calcul sans interruption, bit à bit |
+| 6 | Publication | $k = 10$ ; $100$ pas | Dix images reçues par le test double |
+| 7 | Orbite képlérienne excentrique | $\mu = 1$ ; au péricentre, $r_p = 1$ et $v_p = \sqrt{3/2}$ | $a = 2$, $e = \tfrac12$, $\mathcal{E} = -\tfrac14$, $T = 4\pi\sqrt{2}$, à $10^{-12}$ près |
+| 8 | Orbite circulaire exacte | $\mu = 1$ ; $r = 1$ ; $v = 1$, perpendiculaire | $a = 1$ et $e = 0$, sans racine d’un négatif |
+| 9 | Chaîne complète | Le scénario 1, le connecteur branché sur l’analyse | Après une période, éléments publiés : $a = 1$ à $10^{-3}$ près, $e < 10^{-3}$ |
+
+**Les valeurs attendues se calculent.** Au scénario 7, $\mathcal{E} = \tfrac{3/2}{2} - 1 = -\tfrac14$, d’où $a = 2$ ; $\lVert \mathbf{h} \rVert = \sqrt{3/2}$, d’où $e = \sqrt{1 - \tfrac34} = \tfrac12$ ; $T = 2\pi\sqrt{8} = 4\pi\sqrt2$. Au scénario 1, la période vaut $2\pi\sqrt{a^3 / \mu} = 2\pi$.
+
+**Les tolérances sont des choix.** Elles sont larges devant l’erreur attendue du saute-mouton à ce pas, et étroites devant une faute de signe ou d’indice. Une tolérance qu’un changement innocent fait échouer doit être revue, pas élargie sans raison.
+
+@page cas-lecons | L’étude de cas | Ce que le cas apprend | Cinq leçons, dont deux limites du gabarit
+
+1. **La mesure a fusionné ce que l’intuition séparait.** Les diagnostics ressemblaient à un module ; la prédiction des changements leur donne $\hat{c} = 0{,}75$ avec l’intégration, et ils fusionnent. Le crible a servi précisément là où un jugement au cas par cas aurait créé un module de trop.
+2. **Le shared kernel a supprimé des traductions.** Le même état d’un corps traverse cinq ports. Dans le gabarit réduit au patron, chaque port définirait son propre type, et chaque frontière traduirait. Le shared kernel le définit une fois, au prix d’une règle d’accord : ceux qui le lisent changent avec lui.
+3. **Un driven port, un adapter par configuration.** Pour publier les images à la fois vers un fichier et vers l’analyse, il faudrait un adapter qui en contienne deux, selon le patron Composite (Gamma, Helm, Johnson et Vlissides, 1994) : un adapter de plus, que la règle R3 admet [[gabarit-ajuster]]. Le cas préfère deux configurations.
+4. **Une fenêtre, un port.** La fenêtre commande la simulation et l’observe. Avec deux driving ports, elle aurait été soit un adapter dépendant de deux ports, ce que la règle R3 interdit, soit deux adapters se partageant une fenêtre que le configurator devrait créer. Un seul port à plusieurs opérations suffit, ce qui est conforme au patron.
+5. **Le cas à venir : les forces sur processeur graphique.** L’évaluation des forces est une policy : sa réalisation fait le travail elle-même, et ce travail est une règle du domaine, la loi de Newton. Sur processeur graphique, une part du travail se fait au dehors. Le critère donne alors une policy qui appelle un driven port [[gabarit-autres-formes]] : la loi reste dans l’application, et l’adapter ne porte que le calcul. Si la loi ne se sépare pas du calcul, elle part dans l’adapter : c’est le fait qui réfuterait le critère, et ce que la décision D4 écarte [[decisions-structure]]. La décision se prendra quand le besoin sera mesuré.

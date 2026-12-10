@@ -1,0 +1,46 @@
+{
+  "etapes": [
+    {
+      "nom": "Composant",
+      "porte": "un morceau de logiciel"
+    },
+    {
+      "nom": "Crible",
+      "porte": "cinq questions, dans l’ordre"
+    },
+    {
+      "nom": "Forme",
+      "porte": "une parmi six, de l’adapter au module"
+    },
+    {
+      "nom": "Place",
+      "porte": "un chemin, un nom de package"
+    },
+    {
+      "nom": "Règles",
+      "porte": "qui dépend de qui, qui réalise quoi : onze règles"
+    },
+    {
+      "nom": "Preuve",
+      "porte": "un graphe sans cycle, vérifié par outil"
+    }
+  ],
+  "accolades": [
+    {
+      "texte": "classer",
+      "chapitre": "Le crible",
+      "premiere": 2,
+      "derniere": 3
+    },
+    {
+      "texte": "ranger et vérifier",
+      "chapitre": "Le gabarit hexagonal",
+      "premiere": 4,
+      "derniere": 6
+    }
+  ],
+  "parcours": {
+    "texte": "l’étude de cas parcourt la chaîne entière",
+    "chapitre": "L’étude de cas"
+  }
+}

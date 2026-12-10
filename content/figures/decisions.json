@@ -1,0 +1,19 @@
+{
+  "coin": "Crée ↓ · reçoit →",
+  "total_des_lignes": "Liens créés",
+  "total_des_colonnes": "Liens reçus",
+  "signes": [
+    [
+      "●",
+      "le choix de la ligne crée un problème que la colonne reçoit"
+    ],
+    [
+      "·",
+      "aucun lien"
+    ],
+    [
+      "—",
+      "la décision elle-même"
+    ]
+  ]
+}

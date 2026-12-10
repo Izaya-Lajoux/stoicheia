@@ -1,0 +1,42 @@
+# The formatters of `fix format`, `check format` and the Git hook: https://treefmt.com/latest/reference/configuration/
+# Each formatter is a member of the format group of the check command, under the same name.
+# The development shell provides each command.
+
+[formatter.line-endings]
+command = "dos2unix"
+# --keepdate lets treefmt count only the files whose content changes.
+options = ["--keepdate", "--quiet"]
+includes = ["*"]
+# Before nixfmt, which keeps carriage returns inside strings.
+priority = -1
+
+[formatter.markdown]
+command = "markdownlint-cli2"
+# Fixes what it can and fails on the rest, such as long lines.
+options = ["--fix"]
+includes = ["*.md"]
+
+[formatter.nix]
+command = "nixfmt"
+includes = ["*.nix"]
+
+[formatter.rust]
+command = "rustfmt"
+# Unlike `cargo fmt`, rustfmt does not read the edition from Cargo.toml: keep it in step.
+options = ["--edition", "2024"]
+includes = ["*.rs"]
+
+[formatter.toml]
+command = "taplo"
+options = ["format"]
+includes = ["*.toml"]
+
+[formatter.editorconfig]
+# Fixes nothing: fails on a file that breaks a rule of .editorconfig, such as a missing final
+# newline, which no other formatter looks at in every file: https://editorconfig-checker.github.io/
+command = "editorconfig-checker"
+includes = ["*"]
+# devenv writes devenv.lock with no final newline, and rewrites it at each update.
+excludes = ["devenv.lock"]
+# After the formatters, so that it checks what they wrote.
+priority = 1

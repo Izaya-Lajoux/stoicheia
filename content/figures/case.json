@@ -1,0 +1,113 @@
+{
+  "modules": [
+    {
+      "nom": "`simulation/`",
+      "sorte": "module du core domain",
+      "application": "état des corps, diagnostics",
+      "policies": "forces, intégrateur",
+      "ports": [
+        {
+          "nom": "`for-running-simulations`",
+          "cote": "driving",
+          "dependants": [
+            {
+              "nom": "`command-line`"
+            },
+            {
+              "nom": "`desktop-window`"
+            },
+            {
+              "nom": "`tests/` : scénarios 1 à 6",
+              "role": "harnais"
+            }
+          ]
+        },
+        {
+          "nom": "`for-reading-initial-conditions`",
+          "cote": "driven",
+          "dependants": [
+            {
+              "nom": "`comma-separated-values`"
+            },
+            {
+              "nom": "`test-double`"
+            }
+          ]
+        },
+        {
+          "nom": "`for-storing-snapshots`",
+          "cote": "driven",
+          "dependants": [
+            {
+              "nom": "`hierarchical-data-format`"
+            },
+            {
+              "nom": "`test-double`"
+            }
+          ]
+        },
+        {
+          "nom": "`for-publishing-frames`",
+          "cote": "driven",
+          "dependants": [
+            {
+              "nom": "`comma-separated-values`"
+            },
+            {
+              "nom": "`test-double`"
+            },
+            {
+              "nom": "`orbital-analysis/` connecteur",
+              "role": "connecteur"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "`orbital-analysis/`",
+      "sorte": "module d’un supporting subdomain",
+      "application": "éléments osculateurs",
+      "policies": "",
+      "ports": [
+        {
+          "nom": "`for-analysing-orbits`",
+          "cote": "driving",
+          "dependants": [
+            {
+              "nom": "`tests/` : scénarios 7 et 8",
+              "role": "harnais"
+            },
+            {
+              "nom": "le connecteur de la simulation, qui appelle le driving port de l’analyse",
+              "role": "appel du connecteur"
+            }
+          ]
+        },
+        {
+          "nom": "`for-publishing-elements`",
+          "cote": "driven",
+          "dependants": [
+            {
+              "nom": "`comma-separated-values`"
+            },
+            {
+              "nom": "`test-double`"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "bas": [
+    {
+      "nom": "`shared-kernel/`",
+      "texte": "instant, état d’un corps, image, unités"
+    },
+    {
+      "nom": "`technical-libraries/vector-algebra/`",
+      "texte": ""
+    }
+  ],
+  "sous_le_bas": "Lus par les deux modules ; le shared kernel, aussi par les ports et les adapters."
+}

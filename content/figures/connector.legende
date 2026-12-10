@@ -1,0 +1,1 @@
+Le connecteur entre deux modules. Il réalise le driven port d’un module en appelant le driving port de l’autre ; il dépend de deux ports et du shared kernel, jamais d’une application, et le configurator décide de le brancher.

@@ -1,0 +1,49 @@
+# https://embarkstudios.github.io/cargo-deny/checks/cfg.html
+# Based on https://github.com/rerun-io/rerun_template.
+#
+# `check dependencies` runs the bans, licenses and sources checks of cargo-deny.
+# The advisories belong to cargo-audit, as .cargo/audit.toml sets.
+
+[graph]
+# The platforms that the binaries ship to. Keep in step with `targets` in rust-toolchain.toml.
+targets = [{ triple = "x86_64-unknown-linux-gnu" }, { triple = "x86_64-pc-windows-gnu" }]
+all-features = true
+
+[bans]
+multiple-versions = "deny" # `cargo tree --duplicates` lists them.
+wildcards = "deny"
+allow-wildcard-paths = true # Path dependencies between crates of the workspace.
+deny = [
+  { crate = "openssl", reason = "rustls: no system library to link when cross-compiling" },
+  { crate = "openssl-sys", reason = "rustls: no system library to link when cross-compiling" },
+]
+# Each entry names the crate and the dependencies that require two versions of it.
+skip = []
+skip-tree = []
+
+[licenses]
+version = 2
+private = { ignore = true } # The project is not published; its own crates carry no license.
+confidence-threshold = 0.93
+# Keep in step with `accepted` in about.toml.
+allow = [
+  "Apache-2.0 WITH LLVM-exception",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "CC0-1.0",
+  "ISC",
+  "MIT-0",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+# A license allowed in advance is not an error until a dependency uses it.
+unused-allowed-license = "allow"
+exceptions = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-git = []

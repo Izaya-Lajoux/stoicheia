@@ -1,0 +1,21 @@
+# What each workflow starts from: Nix and devenv, as a workstation has them.
+# https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
+# No cache of the GitHub Actions: cache.nixos.org holds almost every store path, and `check`
+# took about two minutes with or without a cache of Nix or of Cargo, while the cache of Nix
+# took up to 45 minutes to save. A cache of Cargo is worth it once the compilation takes
+# minutes, saved from main only, where every pull request can restore it:
+# https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
+name: Development shell
+description: Installs Nix and devenv.
+
+runs:
+  using: composite
+  steps:
+    - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      with:
+        github_access_token: ${{ github.token }}
+    # devenv from the Nixpkgs revision of devenv.lock, as the hosts install it.
+    - shell: bash
+      run: |
+        revision="$(nix eval --impure --raw --expr '(builtins.fromJSON (builtins.readFile ./devenv.lock)).nodes.nixpkgs.locked.rev')"
+        nix profile add "github:NixOS/nixpkgs/$revision#devenv"

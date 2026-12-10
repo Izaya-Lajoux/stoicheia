@@ -1,0 +1,1 @@
+Un pas du saute-mouton « kick-drift-kick ». Deux demi-impulsions encadrent un déplacement ; l’accélération calculée à la fin d’un pas sert au début du suivant, d’où une seule évaluation des forces par pas.

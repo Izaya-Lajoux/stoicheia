@@ -1,0 +1,194 @@
+@chapter Les décisions | L’architecture de référence : treize décisions, leur choix par défaut, leurs cas de bascule, et les problèmes que chacune crée pour les autres.
+
+@page reference | Les décisions | L’architecture de référence en une page | Un seul processus ; des modules orthogonaux en Ports & Adapters, reliés par des connecteurs ; onze règles vérifiées par outil, à trois jugements près ; une mesure qui signale les frontières à déplacer
+
+Pour un logiciel qu’une seule équipe livre d’un bloc, l’architecture de référence tient en une phrase : **un seul processus ; des modules orthogonaux, chacun bâti en Ports & Adapters ; des connecteurs entre eux ; un shared kernel réduit à des types ; un configurator par configuration ; onze règles vérifiées par outil, à trois jugements près ; une mesure qui signale les frontières à déplacer.** Le tableau la déplie en treize décisions. Chaque ligne donne la question, le choix par défaut et l’endroit où le document le met en œuvre ; les fiches qui suivent donnent les options écartées, les cas de bascule et les problèmes que chaque choix crée ailleurs.
+
+@cols 0.07 0.3 0.38 0.25
+| Décision | Question | Choix par défaut | Mise en œuvre |
+| D1 | Un processus pour tout le logiciel, ou un par module ? | Un seul processus. | Le workspace [[gabarit-arbre]] |
+| D2 | Quels composants vont ensemble dans un module ? | Une raison de changer et un vocabulaire par module, éprouvés par quatre conditions. | L’orthogonalité [[crible-orthogonalite]] |
+| D3 | Quelle forme donner à un composant ? | La forme la moins chère qui convient : le crible. | La règle de classement [[crible-regle]] |
+| D4 | Comment un module tient-il ses règles du domaine à l’écart des technologies ? | Ports & Adapters, l’intérieur de l’application restant libre. | Les éléments du patron [[gabarit-elements]] |
+| D5 | Comment un module s’offre-t-il aux autres ? | Des ports nommés par leur but, un package par port. | Les règles R1 et R10 [[gabarit-regles]] |
+| D6 | Comment un module en appelle-t-il un autre ? | Par un connecteur ; un graphe de connecteurs sans cycle. | La règle R4 [[gabarit-connecteur]] |
+| D7 | Où mettre ce que deux modules partagent ? | Traduire d’abord ; ne partager que des types, à deux modules au moins. | Les règles R6 et R7 [[gabarit-autres-formes]] |
+| D8 | Qui écrit une donnée, et quand deux modules sont-ils d’accord ? | Un seul module écrivain par donnée. | Les écritures disjointes [[crible-orthogonalite]] |
+| D9 | Qui choisit l’adapter de chaque port ? | Un configurator par configuration. | La règle R5 [[gabarit-regles]] |
+| D10 | Comment savoir que les frontières tiennent encore ? | Des packages, et un test sur le graphe des dépendances. | La vérification [[gabarit-verifier]] |
+| D11 | Comment éprouver un module sans technologie ? | Un harnais de test par driving port, un test double par driven port. | La règle R9 [[gabarit-regles]] |
+| D12 | Que faire quand les faits contredisent une frontière ? | Mesurer, puis fusionner, scinder ou extraire. | Le couplage de changement [[crible-couplage]] |
+| D13 | Où ranger les packages, et comment les nommer ? | Un dossier par module ; des noms dérivés des chemins. | L’arbre [[gabarit-arbre]] |
+
+**Domaine de validité.** Cette architecture vaut pour un logiciel livré d’un bloc par une équipe qui travaille dans un seul dépôt. Elle cesse de valoir décision par décision, dans les cas de bascule que disent les fiches. Elle cesse de valoir en bloc quand le premier besoin est de livrer des morceaux séparément : la décision D1 bascule alors, et les douze autres se rejouent.
+
+**Ce qu’elle garantit, et ce qu’elle ne garantit pas.** Elle garantit ce que les règles démontrent : un graphe de dépendances sans cycle, et, hors tests, aucun regard sur l’intérieur d’un module sauf par un configurator [[gabarit-regles]]. Elle ne garantit pas que les frontières soient les bonnes : ce point reste un jugement, que la mesure éprouve sans le remplacer.
+
+@page decisions-carte | Les décisions | La carte des décisions | Chaque choix crée un problème qu’une autre décision reçoit : la matrice des liens, et ce qu’elle apprend
+
+**Lire la carte.** Une ligne est la décision qui crée un problème ; une colonne, celle qui le reçoit. Un point à la ligne D2 et à la colonne D6 se lit : le choix fait pour D2 crée un problème que D6 doit résoudre. La matrice est construite à partir de la rubrique « Problèmes induits » des fiches : elle ne dit rien que les fiches ne disent. Lire une conception dans une telle matrice vient de Steward (1981).
+
+@generated carte
+
+**La grille d’une fiche de décision.** Chaque fiche suit les mêmes huit rubriques ; sept viennent d’une tradition de la conception [[architecture-reference]].
+
+@cols 0.2 0.45 0.35
+| Rubrique | Ce qu’elle dit | Tradition |
+| Problème | La question posée, en une phrase. | Kunz et Rittel, 1970 |
+| Forces | Ce qui tire dans des sens contraires. | Alexander, 1964 |
+| Options | Les réponses possibles, y compris celles qu’on exclut. | MacLean, Young, Bellotti et Moran, 1991 |
+| Choix par défaut | L’option retenue faute de raison contraire, avec son mot d’exigence. | Tyree et Akerman, 2005 |
+| Bascule | Le cas constaté où une autre option l’emporte. | Kazman, Klein et Clements, 2000 |
+| Problèmes induits | Ce que le choix crée ailleurs, et la décision qui le reçoit. | Nygard, 2011, sous le nom de conséquences |
+| Sources | Les travaux qui fondent le choix. | Sans objet |
+| Réfutation | Le fait observable qui ferait abandonner le choix. | Popper, 1959 |
+
+@page decisions-structure | Les décisions | Découper : cinq décisions | De l’unité de déploiement à l’interface d’un module
+
+@entry D1 · L’unité de déploiement | — | par défaut : un seul processus
+Problème | Faut-il un processus pour tout le logiciel, ou un par module ?
+Forces | Un système réparti paie le réseau, les pannes partielles et la cohérence différée ; un processus unique impose un seul rythme de livraison et une panne commune.
+Options | (a) Un processus, des modules en packages : le monolithe modulaire. (b) Un service par module. (c) Un monolithe modulaire dont un module est extrait en service.
+Choix par défaut | (a). Le logiciel DEVRAIT rester un seul processus tant qu’aucun cas de bascule n’est constaté.
+Bascule | Vers (c), module par module, quand une mesure le demande : une charge, une cadence de livraison ou une tolérance aux pannes qu’un seul module exige ; ou plusieurs équipes qui se gênent dans un même dépôt (Conway, 1968).
+Problèmes induits | Aucune barrière physique ne garde plus les frontières : D10 devient indispensable. La mémoire est commune : D8 dit qui écrit quoi. Tout se livre ensemble : D12 dit comment extraire un module sans tout reprendre.
+Sources | Fowler, 2015 ; Mendonça, Box, Manolache et Ryan, 2021 ; Su et Li, 2024 ; Richards et Ford, 2025.
+Réfutation | Deux modules qu’on livre déjà à des cadences différentes, ou dont l’un doit pouvoir tomber sans arrêter l’autre.
+@endentry
+
+@entry D2 · Les frontières des modules | — | par défaut : une raison de changer et un vocabulaire par module, éprouvés par quatre conditions
+Problème | Quels composants vont ensemble dans un module ? C’est la question NP-difficile [[probleme]].
+Forces | Trop peu de modules : tout change ensemble. Trop de modules : chaque frontière coûte des ports, des adapters et des connecteurs, et une frontière fausse se paie deux fois, à la pose puis à la fusion.
+Options | (a) Par décision cachée et raison de changer (Parnas, 1972). (b) Par bounded context (Evans, 2003). (c) Par couche technique. (d) Par regroupement automatique sur le graphe des dépendances (Mancoridis et coauteurs, 1998) ou sur celui des changements.
+Choix par défaut | (a) et (b) proposent ; les quatre conditions d’orthogonalité éprouvent ; le couplage de changement réfute [[crible-orthogonalite]] [[crible-couplage]]. Dans le doute, un composant DEVRAIT rejoindre un module existant.
+Bascule | Vers (d) pour proposer des frontières, quand l’historique compte assez de versions pour que la mesure ait un sens. Jamais vers (c) : une couche technique réunit ce qui change pour des raisons différentes.
+Problèmes induits | Chaque module retenu demande une structure, D4, et des ports, D5. Ce qui traverse une frontière demande D6 et D7. Une frontière se révèle fausse après coup : D12.
+Sources | Parnas, 1972 ; Stevens, Myers et Constantine, 1974 ; Evans, 2003 ; Richards et Ford, 2025, qui opposent le découpage par domaine au découpage par couche technique.
+Réfutation | Un couplage de changement au-dessus du seuil entre deux modules ; un mot qui a deux sens dans un même module.
+@endentry
+
+@entry D3 · La forme d’un composant | — | par défaut : la forme la moins chère qui convient
+Problème | Tout composant ne mérite pas d’être un module : quelle forme lui donner ?
+Forces | Le module est la forme la plus chère ; une forme trop légère cache une règle du domaine là où personne ne la cherche.
+Options | Les six formes : adapter, configurator, bibliothèque technique, shared kernel, policy, module.
+Choix par défaut | Le crible : cinq questions ordonnées, la première réponse positive décide, le module vient en dernier [[crible-regle]].
+Bascule | Une forme change quand son critère cesse d’être vrai : une policy qui acquiert des données devient un module ; une bibliothèque technique qui doit lire un fichier cède cette lecture à un adapter.
+Problèmes induits | Trois des six formes ne viennent pas de Ports & Adapters ; deux touchent les règles, le shared kernel et la bibliothèque technique : D7 dit quand les admettre. Un composant classé module entre dans D2.
+Sources | Rivest, 1987, pour la structure du crible ; Cockburn, 2005 ; Evans, 2003.
+Réfutation | Deux personnes qui appliquent le crible au même composant, aboutissent à deux formes, et ne savent pas dire sur quelle question elles divergent.
+@endentry
+
+@entry D4 · La structure interne d’un module | — | par défaut : Ports & Adapters, intérieur libre
+Problème | Comment tenir les règles du domaine à l’écart des technologies, et les tester sans elles ?
+Forces | Isoler coûte des interfaces et des packages ; ne pas isoler lie chaque règle à une technologie, et chaque test à un fichier ou à un écran.
+Options | (a) Ports & Adapters (Cockburn, 2005). (b) Des couches imposées à l’intérieur : Onion Architecture (Palermo, 2008), Clean Architecture (Martin, 2012). (c) Un module sans ports, à simple interface publique.
+Choix par défaut | (a), sans rien imposer à l’intérieur de l’application [[gabarit-elements]].
+Bascule | Vers (b) à l’intérieur d’une application qui grossit : deux modules de langage, le domaine et les cas d’utilisation, sans package de plus [[gabarit-interieur]]. Jamais vers (c) pour un module : un composant sans acteur ni donnée propre n’est pas un module, et le crible lui donne une autre forme.
+Problèmes induits | Le nombre de packages croît avec les ports : D5 et D13. Rien ne se branche tout seul : D9. Chaque port demande son test : D11.
+Sources | Cockburn, 2005 ; Cockburn et Garrido de Paz, 2024 ; Palermo, 2008 ; Martin, 2012.
+Réfutation | Une application qui ne se compile pas, ou ne se teste pas, sans l’un de ses adapters.
+@endentry
+
+@entry D5 · L’interface d’un module | — | par défaut : des ports nommés par leur but, un package par port
+Problème | Comment un module s’offre-t-il aux autres, et comment dit-il ce dont il a besoin ?
+Forces | Une interface large est commode, et fige tout ce qu’elle montre ; une interface étroite protège, et multiplie les ports.
+Options | (a) Un port par but de conversation, un package par port. (b) Un package par famille, un module de langage par port. (c) Une seule interface publique par module.
+Choix par défaut | (a) : les ports appartiennent à l’application, se nomment `for-<gerund>-<object>` et ne dépendent que du shared kernel, règles R1 et R10 [[gabarit-regles]].
+Bascule | Vers (b) quand le nombre de packages pèse plus que la frontière ne protège ; le compte des packages est donné avec les choix du gabarit [[gabarit-choix]].
+Problèmes induits | Les types qui traversent un port doivent vivre quelque part : D7. Chaque port ajoute des packages et des noms : D13. Chaque port demande un harnais de test ou un test double : D11.
+Sources | Cockburn et Garrido de Paz, 2024 ; Parnas, 1972, pour l’interface qui cache une décision.
+Réfutation | Un nom de port qui cesserait d’être vrai si la technologie changeait.
+@endentry
+
+@page decisions-interaction | Les décisions | Relier : quatre décisions | De l’appel entre modules à l’assemblage
+
+@entry D6 · L’interaction entre modules | — | par défaut : un connecteur, appel direct, graphe sans cycle
+Problème | Comment un module en appelle-t-il un autre sans en dépendre ?
+Forces | Une dépendance entre applications est simple, et supprime la frontière ; un connecteur la garde, et coûte un package ; un échange différé sépare dans le temps, et coûte la cohérence immédiate.
+Options | (a) Une application dépend d’une autre. (b) Un connecteur : un driven adapter du module qui demande appelle un driving port du module qui offre. (c) Une notification différée : le même driven port est réalisé par un adapter de file, dans le même processus. (d) Des données écrites en commun.
+Choix par défaut | (b), règle R4 ; le graphe des connecteurs DEVRAIT rester sans cycle [[gabarit-connecteur]]. Les options (a) et (d) sont exclues : (a) par la conséquence C1, (d) par la condition d’écritures disjointes.
+Bascule | Vers (c) quand le module qui émet ne doit pas attendre, ou quand plusieurs modules écoutent le même fait : le port ne change pas, seul l’adapter change.
+Problèmes induits | Deux modèles se rencontrent dans le connecteur : traduire ou partager, D7. Un appel qui traverse deux modules pose la question de leur accord : D8. Il faut choisir entre le connecteur, une technologie et un test double : D9. Deux modules qui doivent se consulter l’un l’autre renvoient à D2 : fusionner, ou extraire un troisième module.
+Sources | Evans, 2003, pour l’anticorruption layer ; Shaw et Garlan, 1996 ; Cockburn et Garrido de Paz, 2024, qui décrivent des applications reliées avec ou sans adapter.
+Réfutation | Un connecteur qui dépend d’autre chose que de deux ports et du shared kernel.
+@endentry
+
+@entry D7 · Le code et les types partagés | — | par défaut : traduire d’abord ; ne partager que des types, à deux modules au moins
+Problème | Deux modules ont besoin du même type ou du même calcul : où le mettre ?
+Forces | Dupliquer coûte des traductions ; partager fait changer ensemble tous ceux qui partagent.
+Options | (a) Chaque port définit ses types, et le connecteur traduit. (b) Un shared kernel : des types du domaine, modifiés d’un commun accord. (c) Une bibliothèque technique : du calcul sans règle du domaine. (d) Un package externe.
+Choix par défaut | (a) d’abord. (b) quand deux modules au moins donnent le même sens au même type ; le shared kernel NE DOIT PAS contenir autre chose que des types, règle R6. Pour un calcul sans règle du domaine : (d) s’il existe, sinon (c).
+Bascule | Un type générique, comme un vecteur, dont le shared kernel a besoin. Par défaut, le shared kernel porte des valeurs du langage et la bibliothèque technique calcule dessus, puisque R6 et R7 interdisent toute dépendance entre eux [[cas-fiches-autres]]. Si cette contrainte coûte trop de conversions, le shared kernel PEUT dépendre des bibliothèques techniques : les rangs se décalent d’un cran, et la conséquence C2 tient encore. La règle R6 se lit alors : le shared kernel ne dépend que de bibliothèques techniques [[gabarit-ajuster]].
+Problèmes induits | Le shared kernel lie tous ses lecteurs : son couplage de changement avec chaque module se surveille, D12, et il pèse sur les frontières, D2. Admettre un package externe est un jugement que l’outil ne rend pas : D10.
+Sources | Evans, 2003 ; l’étude de cas, leçon 2 [[cas-lecons]].
+Réfutation | Un type du shared kernel qu’un seul module emploie ; une fonction du shared kernel qui décide une règle du domaine.
+@endentry
+
+@entry D8 · L’état et sa cohérence | — | par défaut : un seul module écrivain par donnée
+Problème | Qui a le droit d’écrire une donnée, et quand deux modules sont-ils d’accord ?
+Forces | Un processus unique rend toute donnée atteignable ; l’atteindre directement supprime la frontière sans bruit.
+Options | (a) Chaque donnée a un seul module écrivain ; les autres la lisent par un driving port. (b) Des données communes, en lecture et en écriture. (c) Des copies tenues à jour par notification.
+Choix par défaut | (a) : c’est la condition d’écritures disjointes [[crible-orthogonalite]]. Une opération d’un driving port laisse son module cohérent ; entre deux modules, l’accord suit l’ordre des appels du connecteur. La persistance passe par un driven port du module écrivain ; un fichier ou une table NE DEVRAIT PAS servir à deux modules.
+Bascule | Vers (c) quand un module lit souvent ce qu’un autre écrit, et que l’appel coûte trop : la copie devient une donnée du module lecteur, qu’il est seul à écrire, et elle retarde sur l’original.
+Problèmes induits | Lire chez un autre module coûte un appel et un connecteur : D6. Une copie introduit un retard, qu’il faut déclarer dans le port : D5.
+Sources | Bernstein, 1966 ; Richards et Ford, 2025, qui notent qu’un monolithe modulaire garde en général une seule base de données.
+Réfutation | Une donnée que deux modules écrivent ; un test d’un module qui ne passe qu’avec les données d’un autre.
+@endentry
+
+@entry D9 · L’assemblage | — | par défaut : un configurator par configuration, branchement écrit à la main
+Problème | Qui choisit l’adapter de chaque port, et où ce choix est-il écrit ?
+Forces | Un choix dispersé lie chaque application à ses adapters ; un choix centralisé réunit en un seul lieu la connaissance de tout.
+Options | (a) Un configurator par configuration nommée, qui construit et branche tout. (b) Un conteneur d’injection, qui branche d’après des déclarations. (c) Chaque application va chercher ses adapters.
+Choix par défaut | (a) ; un package NE DOIT PAS dépendre d’un configurator, règle R5. L’option (c) est exclue par la règle R2.
+Bascule | Vers (b) quand le nombre de branchements dépasse ce qu’une lecture vérifie ; le conteneur vit alors dans le configurator, et les règles ne changent pas.
+Problèmes induits | Le configurator voit l’intérieur de tous les modules, conséquence C1 : il faut vérifier qu’il reste le seul, D10. Chaque configuration est une combinaison de plus à éprouver : D11.
+Sources | Cockburn et Garrido de Paz, 2024 ; Seemann, 2011.
+Réfutation | Un package qui construit un adapter sans être un configurator ni un harnais de test.
+@endentry
+
+@page decisions-preuve | Les décisions | Garder : quatre décisions | De la vérification des frontières à la disposition du dépôt
+
+@entry D10 · La vérification des frontières | — | par défaut : des packages, et un test sur le graphe des dépendances
+Problème | Comment savoir, à chaque modification, que les frontières tiennent encore ?
+Forces | Une convention relue s’érode ; un contrôle par outil ne voit que ce qui se calcule.
+Options | (a) Des conventions et une relecture. (b) Les frontières du langage seul : visibilité et modules de langage, dans un seul package. (c) Un package par élément, et un test d’architecture qui lit le graphe. (d) Un cadre spécialisé, là où il existe.
+Choix par défaut | (c) : huit règles se lisent sur le graphe que Cargo exporte, une par le compilateur, deux sur l’arbre ; trois jugements restent, déclarés [[gabarit-verifier]]. Le test DEVRAIT s’exécuter à chaque intégration.
+Bascule | Vers (b) pour un dépôt de quelques packages, au prix d’une garantie : Cargo refuse les cycles entre packages, quand Rust les admet entre les modules de langage d’un même package. Vers (d) hors de Rust : Spring Modulith (2025) vérifie trois règles voisines [[etat-pratique]]. Un outil qui exige sans cycle le graphe des modules de langage rend cette garantie, et d’autres grains se tiennent entre les deux [[gabarit-ajuster]].
+Problèmes induits | Le test classe chaque package d’après son chemin : la disposition et les noms deviennent des données du contrôle, D13. Les trois jugements portent sur le shared kernel, sur les packages externes et sur les noms de ports : D7 et D5.
+Sources | Murphy, Notkin et Sullivan, 1995 ; Ford, Parsons et Kua, 2017 ; Spring Modulith, 2025.
+Réfutation | Une règle violée que le test laisse passer ; un jugement que deux relecteurs rendent différemment.
+@endentry
+
+@entry D11 · Les tests | — | par défaut : un harnais de test par driving port, un test double par driven port
+Problème | Comment éprouver les règles du domaine sans fichier, sans écran et sans réseau ?
+Forces | Tester à travers les technologies est lent et fragile ; tester sans elles suppose de les remplacer, et le remplaçant peut mentir.
+Options | (a) Un harnais de test par driving port, et des test doubles écrits à la main sur les driven ports. (b) Des test doubles engendrés par un outil et programmés test par test. (c) Des tests de bout en bout seulement.
+Choix par défaut | (a), règle R9 : chaque port a un test et un usage réel. Un test double reste simple : un *fake* ou un *spy*, au sens de Meszaros (2007).
+Bascule | Quand un adapter réel devient complexe, on ajoute une suite de tests commune, que le test double et l’adapter réel passent tous deux : elle garde le test double fidèle. Le gabarit ne l’exige ni ne l’interdit ; il dit où elle vit [[gabarit-ajuster]].
+Problèmes induits | Chaque port coûte un harnais de test ou un test double, ce qui pèse sur D5. Chaque configuration reste à éprouver une fois de bout en bout : D9.
+Sources | Meszaros, 2007 ; Garrido de Paz, 2018 ; Claessen et Hughes, 2000, pour les tests fondés sur des propriétés.
+Réfutation | Un test double qui contient une règle du domaine ; un harnais de test qui passe par un driving adapter.
+@endentry
+
+@entry D12 · L’évolution | — | par défaut : mesurer, puis fusionner, scinder ou extraire
+Problème | Les frontières ont été posées sur des prévisions : que faire quand les faits les contredisent ?
+Forces | Déplacer une frontière coûte une fois ; la laisser fausse coûte à chaque changement.
+Options | (a) Ne rien mesurer, et corriger quand la gêne est manifeste. (b) Mesurer le couplage de changement à intervalles, et agir au-dessus du seuil. (c) Regrouper automatiquement d’après les mesures.
+Choix par défaut | (b). Au-dessus du seuil, deux modules fusionnent ; une policy qui acquiert des données devient un module ; un module qu’un cas de bascule désigne s’extrait en remplaçant son connecteur par un adapter de réseau, sans toucher aux ports [[crible-couplage]].
+Bascule | Vers (a) tant que l’historique est trop court pour mesurer : la prédiction des changements en tient lieu [[cas-crible]].
+Problèmes induits | Une fusion ou une scission rejoue D2 et D3. Une extraction rejoue D1 et change la nature de D6 : un appel distant peut échouer ou tarder, ce qu’un appel local ne fait pas.
+Sources | Gall, Hajek et Jazayeri, 1998 ; Tornhill, 2024 ; Fowler, 2015.
+Réfutation | Un seuil qui fusionne des modules sains, ou qui laisse passer des modules liés : on le déplace, et on le dit.
+@endentry
+
+@entry D13 · La disposition du dépôt et les noms | — | par défaut : un dossier par module, des noms dérivés des chemins
+Problème | Où ranger les packages, et comment les nommer pour qu’un outil et un lecteur s’y retrouvent ?
+Forces | Une arborescence emboîtée montre l’architecture, et impose une hiérarchie toujours discutable ; une arborescence plate évite le débat, et ne montre rien.
+Options | (a) Emboîtée : un dossier par module, cinq familles dedans, trois familles à la racine. (b) Plate : tous les packages côte à côte dans un même dossier (Kladov, 2021).
+Choix par défaut | (a), avec un nom de package dérivé de son chemin, règle R10 [[gabarit-arbre]] : supprimer ou extraire un module revient à déplacer un dossier.
+Bascule | Vers (b) quand l’outillage ou l’usage attend la disposition plate : le nom dérivé porte déjà tout le chemin ; le test d’architecture classe alors d’après la place que chaque manifeste déclare, et vérifie que le nom s’en dérive [[gabarit-ajuster]].
+Problèmes induits | Les noms dérivés sont longs. Le test d’architecture dépend de la disposition retenue : D10.
+Sources | Kladov, 2021 ; Cockburn et Garrido de Paz, 2024, pour la convention des noms de ports.
+Réfutation | Un package dont le nom et le chemin se contredisent.
+@endentry
+

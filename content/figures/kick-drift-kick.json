@@ -1,0 +1,29 @@
+{
+  "etapes": [
+    {
+      "instant": "$t_n$",
+      "grandeur": "vitesse",
+      "operation": "demi-impulsion",
+      "formule": "$\\tfrac{\\Delta t}{2}\\,\\mathbf{a}(\\mathbf{r}_n)$"
+    },
+    {
+      "instant": "de $t_n$ à $t_{n+1}$, en passant par $t_{n+\\frac12}$",
+      "grandeur": "position",
+      "operation": "déplacement",
+      "formule": "$\\Delta t\\,\\mathbf{v}_{n+\\frac12}$"
+    },
+    {
+      "instant": "$t_{n+1}$",
+      "grandeur": "vitesse",
+      "operation": "demi-impulsion",
+      "formule": "$\\tfrac{\\Delta t}{2}\\,\\mathbf{a}(\\mathbf{r}_{n+1})$"
+    }
+  ],
+  "instants": [
+    "$t_n$",
+    "$t_{n+\\frac12}$",
+    "$t_{n+1}$"
+  ],
+  "axe": "temps",
+  "point": "une évaluation des forces, réutilisée au pas suivant"
+}

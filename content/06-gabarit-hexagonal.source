@@ -1,0 +1,308 @@
+@chapter Le gabarit hexagonal | Ranger les formes retenues : l’arbre, les éléments du patron, onze règles, les deux autres patrons et la bibliothèque technique, les sous-gabarits et les grains, l’intérieur d’une application, les données et le temps.
+
+@page gabarit-arbre | Le gabarit hexagonal | L’arbre | Un dossier par module, cinq familles dans chaque module, trois familles à la racine
+
+L’arbre ne contient aucun mot du domaine : seulement des noms fixes et des paramètres entre chevrons. Chaque module retenu par le crible reçoit le même sous-arbre ; la racine ajoute le shared kernel, les bibliothèques techniques et les configurators.
+
+@tree[le gabarit complet] /**
+
+@cols 0.27 0.43 0.3
+| Paramètre | Sens | Écriture |
+| `<system>` | Le dépôt | Un à trois mots anglais |
+| `<module>` | Un module retenu par le crible | Un à trois mots anglais |
+| `<other-module>` | Le module qu’un connecteur appelle | Le nom d’un autre `<module>` |
+| `<driving-purpose>` | Le but d’un driving port | `<gerund>-<object>` |
+| `<driven-purpose>` | Le but d’un driven port | `<gerund>-<object>` |
+| `<gerund>` | Un verbe anglais en *-ing* | Un mot |
+| `<object>` | Ce sur quoi porte le verbe | Un à trois mots |
+| `<technology>` | Ce qu’un adapter traduit | Son nom, en toutes lettres |
+| `<library>` | Une bibliothèque technique | Ce qu’elle calcule, en anglais |
+| `<configuration>` | Une combinaison nommée d’adapters | Un mot : son usage |
+
+R10 veut pour chaque package une seule place : un paramètre ne reprend donc aucun nom fixe du gabarit, ni `<technology>` le nom d’un module.
+
+**Le nom d’un package se dérive de son chemin.** On joint par des tirets les segments du chemin, sans `<system>`, et on met au singulier le nom de chaque famille : `driving-ports` devient `driving-port`, `technical-libraries` devient `technical-library`. Le nom n’a donc rien à retenir : il se lit dans l’arbre.
+
+@cols 0.48 0.52
+| Chemin | Nom du package |
+| `<module>/application/` | `<module>-application` |
+| `<module>/driving-ports/for-<driving-purpose>/` | `<module>-driving-port-for-<driving-purpose>` |
+| `<module>/driven-ports/for-<driven-purpose>/` | `<module>-driven-port-for-<driven-purpose>` |
+| `<module>/driving-adapters/for-<driving-purpose>/<technology>/` | `<module>-driving-adapter-for-<driving-purpose>-<technology>` |
+| `<module>/driven-adapters/for-<driven-purpose>/<technology>/` | `<module>-driven-adapter-for-<driven-purpose>-<technology>` |
+| `shared-kernel/` | `shared-kernel` |
+| `technical-libraries/<library>/` | `technical-library-<library>` |
+| `configurators/<configuration>/` | `configurator-<configuration>` |
+
+Un test double, un connecteur ou un adapter de technologie suivent la même règle : `test-double`, `<other-module>` ou `<technology>` termine le nom.
+
+**En Rust.** Chaque package contient un manifeste, `Cargo.toml`, et son code, dans `src/lib.rs`, ou `src/main.rs` pour un configurator. Le dépôt est un workspace Cargo qui déclare tous les packages. Le code cite un package, comme un module de langage, sans tiret : `driving-ports` s’y écrit `driving_ports`. L’arbre vaut pour tout gestionnaire de packages qui expose un graphe de dépendances.
+
+@page gabarit-elements | Le gabarit hexagonal | Les éléments du patron | Onze éléments : sept places dans l’arbre, deux acteurs hors du dépôt, deux éléments de test
+
+@figure hexagon
+@endfigure
+
+@cols 0.18 0.4 0.24 0.18
+| Élément | Définition | Où | Source |
+| Application | Le code qui ne connaît ses acteurs qu’à travers ses ports. | `<module>/application/` | Cockburn, 2005 |
+| Driving port | Ce par quoi un acteur déclenche une interaction ; l’application le réalise. | `<module>/driving-ports/` | Cockburn et Garrido de Paz, 2024 |
+| Driven port | Ce par quoi l’application déclenche une interaction ; un adapter le réalise. | `<module>/driven-ports/` | Cockburn et Garrido de Paz, 2024 |
+| Driving actor | Ce qui commence la conversation. | Hors dépôt, sauf les harnais de test | Cockburn et Garrido de Paz, 2024 |
+| Driven actor | Ce avec quoi l’application commence la conversation. | Hors dépôt | Cockburn et Garrido de Paz, 2024 |
+| Driving adapter | Traduit une technologie en appels d’un driving port. | `<module>/driving-adapters/` | Cockburn et Garrido de Paz, 2024 |
+| Driven adapter | Réalise un driven port avec une technologie. | `<module>/driven-adapters/` | Cockburn et Garrido de Paz, 2024 |
+| Connecteur | Driven adapter dont le driven actor est un autre module. | `…/<other-module>/` | Shaw et Garlan, 1996 ; place propre au document |
+| Configurator | Choisit un adapter par port, branche, démarre. | `configurators/` | Cockburn et Garrido de Paz, 2024 |
+| Test double | Remplace un driven actor pendant un test. | `…/test-double/` | Meszaros, 2007 |
+| Harnais de test | Driving actor automatisé : il branche les test doubles et appelle le driving port. | `application/tests/` | Cockburn, 2005 |
+
+**Qui possède les ports.** Les deux sortes de ports appartiennent à l’application : c’est elle qui définit l’interface, du côté des driving ports comme du côté des driven ports, et l’adapter s’y conforme (Cockburn et Garrido de Paz, 2024). Un port est rangé dans son propre package, mais il reste écrit du point de vue de l’application, jamais de celui d’une technologie.
+
+**Pourquoi un hexagone.** La forme n’est qu’un contour fermé, assez large pour dessiner plusieurs ports sur ses bords ; le nombre six ne compte rien (Cockburn, 2005 ; Garrido de Paz, 2018).
+
+@page gabarit-regles | Le gabarit hexagonal | Les règles | Onze règles, écrites en mots d’exigence ; trois conséquences démontrées, dont l’absence de cycle ; une quatrième suit les ajustements
+
+**Notation.** $\mathcal{M}$ est l’ensemble des modules. Pour un module $m$ : $a_m$ son application ; $\mathcal{P}^{+}_m$ et $\mathcal{P}^{-}_m$ ses driving ports et ses driven ports ; $\mathcal{D}^{+}_m$ et $\mathcal{D}^{-}_m$ ses driving adapters et ses driven adapters. $\mathcal{K}$ est l’ensemble des configurators, $N$ le shared kernel s’il existe, $\mathcal{B}$ l’ensemble des bibliothèques techniques, $\mathcal{S}$ l’ensemble de tous les packages du dépôt et $\mathcal{T}$ l’ensemble des packages externes. $x \to y$ est une dépendance, $x \to_{\text{test}} y$ une dépendance de test ; $\pi(d)$ est le port d’un adapter $d$, et $\sigma \in \{+, -\}$ désigne un côté ; $L_x \subseteq \mathcal{T}$ est la liste fermée des packages externes admis pour $x$.
+
+**Lecture.** Les mots DOIT, NE DOIT PAS et PEUT ont le sens fixé à l’ouverture [[lire]]. Une règle porte sur les dépendances ordinaires ; elle ne dit rien des dépendances de test, sauf mention. Les packages externes relèvent de la seule règle R0.
+
+@cols 0.07 0.19 0.44 0.3
+| Règle | Objet | Exigence | En notation |
+| R0 | Packages externes | Un package NE DOIT PAS dépendre d’un package externe absent de sa liste fermée ; la liste d’un port DOIT être vide. | $\forall x \in \mathcal{S},\ \{y \in \mathcal{T} : x \to y\} \subseteq L_x$ ; $L_p = \varnothing$ pour tout port $p$ |
+| R1 | Dépendances d’un port | Un port PEUT dépendre du shared kernel ; il NE DOIT PAS dépendre d’un autre package du dépôt. Dans le gabarit réduit au patron, il ne dépend de rien. | $p \to y,\ y \in \mathcal{S} \Rightarrow y = N$ |
+| R2 | Dépendances d’une application | Une application PEUT dépendre de ses propres ports, du shared kernel et des bibliothèques techniques ; elle NE DOIT PAS dépendre d’un autre package du dépôt. En test, elle PEUT dépendre en plus des test doubles de son module. | $a_m \to y,\ y \in \mathcal{S} \Rightarrow y \in \mathcal{P}^{+}_m \cup \mathcal{P}^{-}_m \cup \{N\} \cup \mathcal{B}$ |
+| R3 | Dépendances d’un adapter | Un adapter DOIT dépendre de son port ; il PEUT dépendre du shared kernel ; il NE DOIT PAS dépendre d’un autre package du dépôt, sauf s’il est un connecteur, règle R4. | Pour $d \in \mathcal{D}^{\sigma}_m$ : $d \to \pi(d)$ et $\pi(d) \in \mathcal{P}^{\sigma}_m$ ; hors connecteur, $d \to y,\ y \in \mathcal{S} \Rightarrow y \in \{\pi(d), N\}$ |
+| R4 | Dépendances d’un connecteur | Un driven adapter PEUT dépendre en plus d’un driving port d’un autre module, et d’un seul : il est alors un connecteur, et sa liste de packages externes DOIT être vide. | Pour $d \in \mathcal{D}^{-}_m$ : $d \to y,\ y \in \mathcal{S} \Rightarrow y \in \{\pi(d), N, p\}$, pour au plus un $p \in \mathcal{P}^{+}_{m'}$ avec $m' \neq m$ ; si $d \to p$, alors $L_d = \varnothing$ |
+| R5 | Dépendances vers un configurator | Un package NE DOIT PAS dépendre d’un configurator, même en test. | $\forall k \in \mathcal{K},\ \nexists x \in \mathcal{S} : x \to k \ \text{ou}\ x \to_{\text{test}} k$ |
+| R6 | Dépendances du shared kernel | Le shared kernel NE DOIT PAS dépendre d’un package, du dépôt ou externe ; il NE DOIT PAS contenir autre chose que des types. | $N \to y \Rightarrow y \notin \mathcal{S}$ ; $L_N = \varnothing$ |
+| R7 | Dépendances d’une bibliothèque technique | Une bibliothèque technique PEUT dépendre d’autres bibliothèques techniques, sans cycle ; elle NE DOIT PAS dépendre d’un autre package du dépôt. | $b \to y,\ y \in \mathcal{S} \Rightarrow y \in \mathcal{B}$ ; le graphe restreint à $\mathcal{B}$ est sans cycle |
+| R8 | Réalisation des ports | Une application DOIT réaliser chacun de ses driving ports ; un driven adapter DOIT réaliser son driven port ; un driving adapter DOIT appeler son driving port. | $a_m$ réalise chaque $p \in \mathcal{P}^{+}_m$ ; chaque $d \in \mathcal{D}^{-}_m$ réalise $\pi(d)$ ; chaque $d \in \mathcal{D}^{+}_m$ appelle $\pi(d)$ |
+| R9 | Test et usage réel de chaque port | Chaque driving port DOIT avoir un harnais de test, et au moins un driving adapter ou un connecteur qui l’appelle. Chaque driven port DOIT avoir un test double, et au moins un autre driven adapter, connecteur compris. | Sans notation : se lit dans l’arbre |
+| R10 | Places et noms | Tout package du dépôt DOIT occuper une place du gabarit et porter le nom dérivé de son chemin ; un port DOIT se nommer `for-<gerund>-<object>` [[gabarit-arbre]]. | $\mathcal{S}$ est la réunion disjointe des familles du gabarit |
+
+La règle R9 suit Garrido de Paz (2018) : au moins deux adapters par port, l’un pour la technologie réelle, l’autre pour le test. Du côté des driving ports, le test est un acteur qui appelle le port sans adapter : le harnais de test. La règle R10 rend explicite une prémisse des trois démonstrations qui suivent : chaque package appartient à une famille, et à une seule.
+
+**C1, seul un configurator voit l’intérieur.** *Énoncé.* Hors tests, si $x \to a_m$ ou $x \to d$ pour un adapter $d$, alors $x \in \mathcal{K}$. *Démonstration.* Par R10, $x$ appartient à une famille et à une seule. Un port ne dépend que de $N$ (R1) ; une application, que de ports, de $N$ et de bibliothèques (R2) ; un adapter, que de ports et de $N$ (R3, R4) ; le shared kernel, de rien (R6) ; une bibliothèque, que de bibliothèques (R7). Aucune de ces familles ne peut donc dépendre d’une application ni d’un adapter : il ne reste que les configurators.
+
+**C2, le graphe est sans cycle.** *Énoncé.* Le graphe des dépendances ordinaires du dépôt n’a pas de cycle ; il n’en a pas davantage quand on lui ajoute les dépendances de test que R2 permet. *Démonstration.* On donne un rang à chaque package : $0$ au shared kernel et aux bibliothèques, $1$ aux ports, $2$ aux adapters, $3$ aux applications, $4$ aux configurators. Les règles R1 à R7 ne permettent que des dépendances vers un rang strictement inférieur, sauf entre bibliothèques, qui ont le même rang ; un configurator ne dépend que de rangs inférieurs, puisque R5 lui interdit un autre configurator ; les dépendances de test que R2 permet vont du rang $3$ au rang $2$. Le long d’un cycle, le rang reviendrait à sa valeur de départ sans jamais pouvoir remonter : il ne baisserait donc jamais, et toutes les arêtes du cycle relieraient des bibliothèques, ce que R7 interdit. La matrice ci-dessous le montre : aucun point ne tombe dans la zone grise, sauf entre bibliothèques. Le rang tient ici le rôle des niveaux de Lakos (1996).
+
+**C3, le gabarit réduit au patron.** *Énoncé.* Si $N$ n’existe pas, si $\mathcal{B} = \varnothing$ et si aucune application ne contient de policy, le gabarit se réduit au patron (Cockburn, 2005 ; Cockburn et Garrido de Paz, 2024), plus le connecteur quand il y a plusieurs modules. *Démonstration.* R6 et R7 n’ont plus d’objet ; R1 interdit alors toute dépendance aux ports, et R2 comme R3 ne laissent aux applications et aux adapters que leurs ports.
+
+Une quatrième conséquence, C4, étend C1 et C2 aux sous-gabarits et aux grains [[gabarit-ajuster]].
+
+@figure matrix
+@endfigure
+
+@page gabarit-connecteur | Le gabarit hexagonal | Plusieurs modules : le connecteur | Un module en appelle un autre par un driven adapter, sans jamais voir son intérieur
+
+Quand le crible retient plusieurs modules, il faut qu’ils se parlent sans se voir. Le patron le permet : un module $m$ exprime ce dont il a besoin par un driven port ; un autre module $m'$ offre ce qu’il sait faire par un driving port ; un **connecteur** relie les deux. C’est un driven adapter de $m$ dont le driven actor est $m'$ : il réalise le driven port de $m$ en appelant le driving port de $m'$ (règle R4).
+
+@figure connector
+@endfigure
+
+**Ce que le connecteur garantit.** Il dépend de deux ports, jamais d’une application : ni $m$ ni $m'$ ne se compile avec l’autre. Il traduit les types d’un port dans ceux de l’autre ; s’ils sont identiques, parce que les deux ports lisent le même type du shared kernel, il se réduit à un appel. Le configurator décide, configuration par configuration, si le driven port de $m$ est réalisé par le connecteur, par une technologie ou par un test double.
+
+**Ce qu’il ne garantit pas.** Le graphe des dépendances reste sans cycle quelle que soit la façon dont les modules s’appellent, puisque les ports ne dépendent que du shared kernel. Mais deux connecteurs croisés, $m$ appelant $m'$ et $m'$ appelant $m$, créent un cycle d’appels à l’exécution. Ce document le déconseille : le graphe des connecteurs, où $m \Rightarrow m'$ quand un connecteur de $m$ appelle $m'$, DEVRAIT rester sans cycle. C’est un choix, pas une règle du patron [[gabarit-choix]].
+
+@page gabarit-autres-formes | Le gabarit hexagonal | Les deux autres patrons, et la bibliothèque technique | Le shared kernel et la policy, patrons publiés ; la bibliothèque technique, propre au document : pour chacun, sa source, sa place, son effet sur les règles ; un critère entre policy et driven port
+
+Ports & Adapters donne quatre groupes [[gabarit-elements]] ; le crible produit trois formes de plus, que ce patron ne connaît pas. Deux sont des patrons publiés par Domain-Driven Design (Evans, 2003) : le shared kernel, relation entre deux bounded contexts, et la policy, qui est le patron Strategy quand il porte une règle du domaine. La troisième, la bibliothèque technique, est propre au document. Le gabarit les range et les règle comme le reste : chacune a sa source, sa place et son effet exact sur les règles ; la dernière colonne dit ce qui en tient lieu quand le crible ne la produit pas.
+
+@cols 0.19 0.2 0.2 0.21 0.2
+| Forme | Source | Où | Règles touchées | Sans elle |
+| Shared kernel | Evans, 2003 | `shared-kernel/` | R1, R2, R3 l’admettent ; R6 le borne. | Chaque port définit ses propres types ; les connecteurs et les applications traduisent. |
+| Bibliothèque technique | Propre au document ; Evans, 2003, couche d’infrastructure | `technical-libraries/<library>/` | R2 l’admet ; R7 la borne. | Un package externe, dans la liste $L_{a_m}$ de l’application. |
+| Policy | Evans, 2003 ; Gamma, Helm, Johnson et Vlissides, 1994 | Dans `<module>/application/` | Aucune : elle vit à l’intérieur d’un package. | Une règle fixe, ou un module de plus si elle porte ses données. |
+
+**Policy ou driven port ?** Les deux sont le patron Strategy : une interface, plusieurs réalisations interchangeables. Cockburn (2022) tient l’adapter pour un cas de ce patron, celui dont la réalisation ajuste une interface puis confie le travail à un autre, et Ports & Adapters pour son emploi à une seule frontière, placée devant les technologies. Ce que fait la réalisation décide donc de la forme ; la troisième ligne se déduit des deux premières.
+
+@cols 0.44 0.24 0.32
+| Ce que fait la réalisation | Forme | Place |
+| Le travail lui-même, qui est une règle du domaine. | Policy | Dans `<module>/application/` |
+| Une traduction, puis l’appel d’un acteur : une technologie, un autre module. | Driven port et driven adapter | `<module>/driven-ports/`, `<module>/driven-adapters/` |
+| Une règle du domaine, dont une part du travail se fait au dehors. | Policy qui appelle un driven port | Les deux places |
+
+Ce qui réfuterait le critère : une réalisation où la règle et l’appel du dehors ne se séparent pas. La règle partirait alors dans un adapter, ce que la décision D4 écarte [[decisions-structure]].
+
+**Ce qui n’y est pas, et pourquoi.** Les couches domaine, application et infrastructure à l’intérieur d’une application viennent de Domain-Driven Design (Evans, 2003), de l’Onion Architecture (Palermo, 2008) et de la Clean Architecture (Martin, 2012). Le crible ne les produit pas, et le gabarit ne les impose pas : l’intérieur d’une application reste libre, et une section dit ce qu’on peut y ranger [[gabarit-interieur]]. La séparation des lectures et des écritures, les tests de contrat partagés entre les adapters d’un même port, les bus d’événements : aucun n’est exigé, aucun n’est interdit.
+
+**Ce que les règles servent déjà.** Publier par un même driven port vers plusieurs destinations : un driven adapter reçoit du configurator d’autres réalisations de son port, et leur transmet chaque appel. Il ne dépend que de son port, ce que R3 demande : c’est un adapter, non une forme de plus ; son dossier porte le nom du patron, `composite` (Gamma, Helm, Johnson et Vlissides, 1994).
+
+@page gabarit-verifier | Le gabarit hexagonal | Vérifier les règles | Les règles se décident par outil : graphe, compilateur, arbre ; trois jugements restent, déclarés
+
+**Conformité.** Un dépôt est conforme au gabarit quand il satisfait les onze règles. Huit d’entre elles portent sur la relation de dépendance ; or tout gestionnaire de packages sait l’exporter. Avec Cargo, la commande `cargo metadata` donne le graphe complet, chaque package avec ses dépendances ordinaires et de test. Un test d’architecture lit ce graphe, classe chaque package d’après son chemin, et applique les règles ; il DEVRAIT s’exécuter à chaque intégration. Cargo refuse de lui-même les cycles entre packages (Cargo, 2026) : le test ajoute le sens permis des flèches, que l’outil ne connaît pas.
+
+@cols 0.14 0.43 0.43
+| Règle | Ce que le test lit | Décidable par outil ? |
+| R0 | Les packages externes de chaque package, comparés à sa liste $L_x$ | Oui ; l’admission d’un package externe dans $L_{a_m}$ est un jugement |
+| R1 à R7 | Les arêtes du graphe, classées par famille | Oui ; que le shared kernel ne contienne que des types est un jugement |
+| R8 | Les traits réalisés et appelés | Oui, par le compilateur |
+| R9 | Pour chaque port, la présence d’un harnais de test ou d’un test double, et d’un usage réel | Oui, par l’arbre |
+| R10 | Les places et les noms des dossiers et des packages | Oui pour l’écriture ; le sens du but est un jugement |
+
+**Les trois jugements, avec leur question.** Garder une fonction dans le shared kernel : *décide-t-elle une règle du domaine ?* Si oui, elle va dans un module, et le shared kernel ne garde que le type. Admettre un package externe dans la liste d’une application : *parle-t-il à un acteur, ou fait-il une entrée-sortie ?* Si oui, il va dans la liste d’un adapter, jamais dans celle d’une application. Nommer un port : *le nom resterait-il vrai si la technologie changeait ?* Si non, le port parle déjà le langage d’un adapter.
+
+**Ce qui lit chaque graphe.** Les règles se lisent sur le graphe des packages ; quand un package réunit plusieurs places, elles se lisent sur le graphe de ses modules de langage [[gabarit-ajuster]]. Pour chacun des deux graphes, un outil existe.
+
+@cols 0.16 0.34 0.5
+| Graphe | Ce qui le donne | Ce qui en garde les règles |
+| Packages | La commande `cargo metadata`. | Le test d’architecture ; ou un outil qui bannit un package, sauf pour ceux qui ont le droit d’en dépendre directement (cargo-deny, 2026) : c’est la forme de R0, et celle de C1. |
+| Modules de langage | Un outil qui écrit le graphe des modules d’un package (cargo-modules, 2026). | Le même outil, qui sait exiger ce graphe sans cycle ; un test d’architecture sur ce graphe ; ou des règles d’import par module (cargo-pup, 2025), outil encore jeune, lié à une version précise du compilateur. |
+
+**Ce que la vérification ne voit pas.** Elle contrôle une répartition donnée ; elle ne dit pas si cette répartition est la bonne. Ce point relève des décisions D2 et D12 [[decisions-structure]] [[decisions-preuve]].
+
+@page gabarit-choix | Le gabarit hexagonal | Les choix et leurs réfutations | Huit choix que le patron n’impose pas, chacun avec ce qui le ferait abandonner et ce que change son alternative
+
+Ces huit choix sont locaux au gabarit ; les décisions d’ensemble dont ils dépendent sont posées avec l’architecture de référence [[reference]]. Les bascules de ces décisions sont suivies jusqu’au gabarit dans la section qui ajuste le gabarit [[gabarit-ajuster]].
+
+@cols 0.16 0.18 0.32 0.34
+| Choix | Alternative | Ce qui le ferait abandonner | Ce que change l’alternative |
+| Un package par port | Un package par famille, un module de langage par port | Le nombre de packages, qui vaut pour un module $1 + \lvert\mathcal{P}^{+}\rvert + \lvert\mathcal{P}^{-}\rvert + \sum_{\mathcal{P}^{+}} t(p) + \sum_{\mathcal{P}^{-}} (t(p) + 1)$, où $t(p)$ compte les adapters rangés sous le port $p$ dans son module, connecteurs compris et test double exclu. | Le grain : les places restent, et la frontière de package monte d’un cran [[gabarit-ajuster]]. |
+| Les adapters rangés par port, puis par technologie | Par technologie, puis par port | Une technologie qui sert plusieurs ports et partage une connexion. | Sous `driving-adapters/` et `driven-adapters/`, les deux derniers segments du chemin s’échangent, et le nom dérivé avec eux. Aucune dépendance ne change ; C1 et C2 tiennent. |
+| Le but avant la technologie dans les noms | La technologie avant le but | Une recherche qui se fait plus souvent par technologie. | Rien de plus que l’alternative précédente, dont R10 dérive ce nom. Prise sans elle, elle sépare le nom du chemin, ce que R10 interdit. |
+| Aucun package externe dans les ports | Admettre un package externe de types | Un type standard qui manque et coûte plus à réécrire que ce que l’interdiction protège. | R0 : la liste d’un port n’est plus vide, et l’admission d’un package s’y juge, comme pour la liste d’une application [[gabarit-verifier]]. C1 et C2 tiennent : elles ne portent que sur les packages du dépôt. |
+| Les harnais de test dans l’application | Un package de test séparé | Des dépendances de test qui alourdissent l’application. | Le harnais de test devient un configurator de test, `configurators/<module>-for-<driving-purpose>/` : brancher des test doubles puis appeler le driving port, c’est choisir, brancher et démarrer. La permission de test de R2 n’a plus d’objet ; C1 et C2 tiennent telles quelles. |
+| Le configurator, seul programme | Un driving adapter qui porte la boucle principale | Une technologie qui exige la boucle principale ; le configurator la lui cède alors, sans cesser d’être le programme. | Rien : ni l’arbre, ni une règle. L’adapter tient alors la boucle et le temps écoulé [[gabarit-donnees]]. |
+| Un graphe de connecteurs sans cycle | Des appels croisés entre modules | Deux modules qui doivent réellement se consulter l’un l’autre : on les fusionne, ou on extrait un troisième module. | Aucune règle : seule cède la recommandation sur le graphe des connecteurs [[gabarit-connecteur]]. Quand l’un des deux sens n’attend pas de réponse, une notification différée le remplace, et ce graphe reste sans cycle [[gabarit-ajuster]]. |
+| L’instanciation en Rust et Cargo | Tout gestionnaire qui expose un graphe de dépendances | Un code dans un autre langage. | Le manifeste et le fichier de code changent de nom ; l’arbre reste. R0 à R7 se lisent sur le graphe que ce gestionnaire exporte ; s’il ne refuse pas les cycles, le test d’architecture garde seul C2. |
+
+@page gabarit-ajuster | Le gabarit hexagonal | Ajuster le gabarit | Trois questions : un sous-gabarit selon ce que le crible retient, un grain selon ce qui se livre à part, les bascules suivies jusqu’aux règles ; une conséquence garde le tout
+
+L’arbre, les règles et la matrice décrivent le gabarit complet : plusieurs modules, un shared kernel, des bibliothèques techniques, un package par port [[gabarit-arbre]]. Un dépôt n’a pas toujours besoin de tout cela. Trois questions, dans l’ordre, ajustent le gabarit ; une conséquence, C4, dit ce qui tient après chaque réponse.
+
+1. Que retient le crible ? La réponse donne le sous-gabarit.
+2. Qu’est-ce qui se compile, se livre ou se retire à part ? La réponse donne le grain.
+3. Une décision a-t-elle basculé ? Sa ligne dit ce que le gabarit en fait.
+
+**Les cinq sous-gabarits.** Un **sous-gabarit** est le gabarit complet moins les places que le crible laisse vides : il se lit sur la sortie du crible, sans autre décision [[crible-regle]].
+
+@cols 0.11 0.14 0.23 0.35 0.17
+| Modules | Shared kernel | Bibliothèques techniques | L’arbre perd | Règles sans objet |
+| Un | Non | Non | `<other-module>/`, `shared-kernel/`, `technical-libraries/` | R4, R6, R7 |
+| Un | Non | Oui | `<other-module>/`, `shared-kernel/` | R4, R6 |
+| Plusieurs | Non | Non | `shared-kernel/`, `technical-libraries/` | R6, R7 |
+| Plusieurs | Non | Oui | `shared-kernel/` | R6 |
+| Plusieurs | Oui | Non | `technical-libraries/` | R7 |
+| Plusieurs | Oui | Oui | Rien : c’est le gabarit complet | Aucune |
+
+Un shared kernel demande deux modules au moins, par son critère [[termes-pour-classer]] : le tableau a donc six lignes, et non huit, cinq sous-gabarits et le gabarit complet. Sans shared kernel, la permission que lui donnent R1, R2 et R3 n’a plus d’objet : un port ne dépend de rien. Sans bibliothèque technique, R2 ne permet plus à l’application que ses ports et, s’il existe, le shared kernel [[gabarit-autres-formes]]. Les autres règles gardent leur objet, et les rangs ne changent pas ; le rang $0$ reste vide quand le dépôt n’a ni shared kernel ni bibliothèque technique. Le gabarit réduit au patron, conséquence C3, est l’un des deux sous-gabarits sans shared kernel ni bibliothèque technique, quand aucune application ne contient de policy : la policy ne fait pas de sous-gabarit, puisqu’elle ne touche ni l’arbre ni les règles.
+
+
+**Les grains.** Un **grain** est une partition des places de l’arbre en packages : au-dessus d’un package, l’arbre est fait de dossiers ; à l’intérieur, de modules de langage. Les places ne changent pas, et les règles se lisent toujours de place à place. Le graphe des packages dit de quel package à quel package va une dépendance ; quand un package réunit plusieurs places, le graphe de ses modules de langage dit le reste, et « dépend de » s’y lit « importe » [[gabarit-verifier]].
+
+@cols 0.15 0.19 0.12 0.25 0.29
+| Grain | Ce qu’un package réunit | Dans le cas | Ce qu’il donne | Ce qu’il coûte |
+| Un package par port | Une place. | 23 packages | Chaque règle se lit sur le graphe des packages ; Cargo refuse les cycles (Cargo, 2026) ; chaque package a sa liste de packages externes ; une technologie se retire avec son dossier. | Le nombre de packages [[gabarit-choix]]. |
+| Un package par famille de ports | Une place ; ou tous les ports d’un même côté d’un module. | 21 packages | Les mêmes garanties, pour tout ce qui n’est pas un port. | Ce que R1, R3 et R4 disent d’un port pris seul se lit sur le graphe des modules de langage. |
+| Un package par module | Un module entier ; le shared kernel, chaque bibliothèque technique et chaque configurator restent des packages. | 6 packages | Un module se retire ou s’extrait avec un seul dossier ; Cargo refuse deux modules dont les connecteurs se croisent, conséquence C4. | À l’intérieur d’un module, R1 à R4 se lisent sur le graphe des modules de langage ; le manifeste d’un module déclare les packages externes de tous ses adapters. |
+| Un seul package | Le dépôt entier. | 1 package | Un seul manifeste. | R1 à R7 se lisent toutes sur le graphe des modules de langage, qu’un outil exige sans cycle ; R0 se lit place par place, sur les packages externes que chaque module de langage importe ; un seul manifeste déclare les packages externes de toutes les technologies. |
+
+Le grain par défaut est un package par port ; un dépôt que le nombre de packages gêne prend un grain plus gros, et un petit dépôt peut prendre un seul package [[decisions-structure]] [[decisions-preuve]]. Trois principes disent ce qu’un package réunit (Martin, 1996), et chaque grain en sert un d’abord. Un package par port sert le principe de réutilisation commune : dépendre d’un élément d’un package, c’est dépendre de tous. Un package par module sert le principe de fermeture commune : ce qui change pour les mêmes raisons va ensemble. Un seul package sert le principe d’équivalence entre livraison et réutilisation, quand le dépôt se livre d’un bloc.
+
+**C4, les sous-gabarits et les grains.** *Énoncé.* Dans tout sous-gabarit et à tout grain, C1 et C2 tiennent de place à place. Le graphe des packages, quotient du graphe des places par le grain, est lui-même sans cycle à tout grain dont chaque package ne réunit que des places de même rang, chaque bibliothèque technique restant un package ; au grain d’un package par module, il est sans cycle si le graphe des connecteurs l’est, et seulement alors. *Démonstration.* C1 et C2 n’affirment que l’absence de certaines dépendances : retirer des places retire des dépendances et n’en ajoute aucune, ce qui règle les sous-gabarits. Un grain ne change ni les places ni leurs dépendances ; il dit quel graphe les montre, ce qui règle C1 et C2 de place à place. Quand chaque package ne réunit que des places de même rang, ce rang est celui du package, et il baisse le long de toute dépendance entre deux packages, comme dans C2. Quand chaque module fait un package, une dépendance du package d’un module $m$ vers celui d’un module $m'$ ne vient que d’un connecteur de $m$ vers $m'$, par R2, R3 et R4 : entre modules, le graphe des packages est le graphe des connecteurs. Le shared kernel et les bibliothèques techniques ne dépendent d’aucun module, par R6 et R7, et rien ne dépend d’un configurator, par R5 : un cycle ne passe donc que par des modules. Cargo refuse alors ce que le gabarit ne faisait que déconseiller [[gabarit-connecteur]].
+
+**Les bascules, suivies jusqu’au gabarit.** Chaque décision a sa bascule [[reference]]. Le tableau dit ce que le gabarit en fait : aucune ne le défait, et une seule, celle de D7, ajoute une dépendance permise.
+
+@cols 0.07 0.2 0.43 0.3
+| Décision | Bascule | Ce que le gabarit en fait | Règles et conséquences |
+| D1 | Un module extrait en service | Le connecteur vers ce module cède sa place à un adapter de réseau, sous `<technology>/` ; le module extrait reçoit un driving adapter de réseau et son configurator. Les ports ne changent pas. | Aucune ne change ; R4 n’a plus d’objet pour ce connecteur. |
+| D2 | Un regroupement automatique propose des frontières | Rien : il propose des modules, que l’orthogonalité juge. | Aucune. |
+| D3 | Un composant change de forme | Il change de place avec sa forme : une policy devenue module reçoit son sous-arbre ; une lecture de fichier quitte la bibliothèque technique pour un adapter. | Le sous-gabarit change si une place se vide ou se remplit. |
+| D4 | Des couches à l’intérieur d’une application | Rien dans l’arbre des packages : deux modules de langage dans `application/` [[gabarit-interieur]]. | Aucune ; une recommandation de sens entre ces deux modules. |
+| D5 | Un package par famille | C’est un grain. | Conséquence C4. |
+| D6 | Une notification différée | Un adapter de file réalise le même driven port, sous `<technology>/` ; un driving adapter du module qui écoute lit la file, que le configurator donne aux deux. | Aucune ; le connecteur quitte le graphe des connecteurs. |
+| D7 | Le shared kernel dépend des bibliothèques techniques | Rien dans l’arbre ; demande un shared kernel et des bibliothèques techniques. | R6 : le shared kernel ne dépend que de bibliothèques techniques. C1 et C2 tiennent ; les rangs deviennent $0$ pour les bibliothèques, $1$ pour le shared kernel, $2$ pour les ports, $3$ pour les adapters, $4$ pour les applications, $5$ pour les configurators. |
+| D8 | Une copie tenue à jour par notification | La copie est une donnée du module lecteur ; elle lui arrive comme la notification de D6. | Aucune. |
+| D9 | Un conteneur d’injection | Il vit dans le configurator. | Aucune. |
+| D10 | Les frontières du langage seul ; un autre cadre, hors de Rust | Le grain d’un seul package ; hors de Rust, l’alternative du dernier choix du gabarit [[gabarit-choix]]. | Conséquence C4. |
+| D11 | Une suite de tests commune à un test double et à un adapter réel | Écrite contre le driven port seul, elle vit avec ce port, sans package externe ; chaque adapter du port, test double compris, la passe dans ses propres tests. | Aucune dépendance de plus. |
+| D12 | Ne rien mesurer, faute d’historique | Rien. | Aucune. |
+| D13 | La disposition plate | Tous les packages côte à côte, chacun sous son nom dérivé ; chaque manifeste déclare sa place dans sa table `package.metadata`, que `cargo metadata` exporte. | R10 lit la place dans cette déclaration, et vérifie que le nom s’en dérive : un nom seul se lit parfois de deux façons. C1 et C2 tiennent. |
+
+**Ce qui se choisit ensemble, et ce qui se choisit à part.** Un sous-gabarit et un grain se choisissent l’un sans l’autre : le premier retire des places, le second les réunit en packages. La bascule de D7 demande un shared kernel et des bibliothèques techniques ; celles de D1, de D6 et de D8 demandent plusieurs modules. Des appels croisés entre modules excluent le grain d’un package par module, conséquence C4 [[gabarit-choix]].
+
+@page gabarit-interieur | Le gabarit hexagonal | L’intérieur d’une application | Ce que le gabarit laisse libre : des couches, des types, une disposition des données ; pour chacun, sa source, sa place et ce que les règles en voient
+
+Le gabarit s’arrête au bord de `application/` : les onze règles portent sur des places, et celle-ci n’en contient pas d’autres. Ce qu’on y range répond à trois questions, que des travaux publiés traitent. Aucune réponse ne change l’arbre des packages ni une règle ; le tableau les situe. La disposition des données, l’entity component system et la boucle en temps réel ont leur section [[gabarit-donnees]].
+
+@cols 0.2 0.3 0.22 0.28
+| Question | Réponse publiée | Place | Ce que les règles en voient |
+| Comment ranger le code de l’intérieur ? | Des couches : celle du domaine, et celle des cas d’utilisation au-dessus (Martin, 2012) ; un modèle du domaine isolé du reste (Evans, 2015). | Des modules de langage dans `application/`. | Rien : R1 à R7 se lisent de place à place ; un outil lit le graphe des modules de langage [[gabarit-verifier]]. |
+| Où vit un invariant ? | Dans un type, quand il s’y exprime (Rust Library Team, 2026 ; King, 2019). | Les types d’un port, le shared kernel, le domaine. | R6 : le shared kernel ne contient que des types. |
+| Comment disposer les données ? | Selon les traitements qui les parcourent (Fabian, 2018). | Derrière un port, dans ce qu’un module possède. | Rien ; la condition d’écritures disjointes reste [[crible-orthogonalite]]. |
+
+**Un mot, quatre sens.** Les sources ne donnent pas le même sens à « application ». Ce document garde celui de Cockburn [[table-des-termes]] ; la couche que Martin nomme couche des cas d’utilisation s’y dit « cas d’utilisation ». Aucune source lue ne range un domaine et des cas d’utilisation dans l’hexagone : la composition est propre au document.
+
+@cols 0.2 0.8
+| Source | Ce que « application » y désigne |
+| Cockburn, 2005 | Tout l’intérieur de l’hexagone ; aucune couche n’y est décrite. |
+| Evans, 2015 | Ce que les couches isolent du modèle du domaine ; le mot n’y est pas défini. |
+| Martin, 2012 | Le logiciel entier : sa couche des cas d’utilisation porte les règles qui lui sont propres. |
+| Palermo, 2008 | Un cœur, non défini, autour du modèle du domaine. |
+
+**Les couches, quand l’application grossit.** C’est la bascule de la décision D4 [[decisions-structure]]. Un cas d’utilisation réunit toutes les façons d’employer un système pour atteindre un but, pour un utilisateur donné (Jacobson, Spence et Bittner, 2011). Dans le gabarit, le but est celui d’un driving port ; ce document prend pour cas d’utilisation chaque opération de ce port, au grain le plus fin, et ce rapprochement lui est propre. L’intérieur se range alors en deux modules de langage.
+
+@rawtree[l’intérieur d’une application, en deux couches]
+<module>/application/
+└── src/
+    ├── domain/                       # règles du domaine, policies, données possédées
+    └── use_cases/
+        └── for_<driving_purpose>/    # réalise ce driving port : une opération par cas d’utilisation
+@endtree
+
+@cols 0.16 0.42 0.42
+| Module de langage | Ce qu’il contient | Ce qu’il importe |
+| `domain` | Les règles du domaine, les policies, les données que le module possède. | Le shared kernel, les bibliothèques techniques et les types des ports du module ; un driven port, quand une policy l’appelle [[gabarit-autres-formes]]. |
+| `use_cases` | Une opération par cas d’utilisation : elle coordonne le domaine et appelle les driven ports. | `domain`, les ports du module, le shared kernel. |
+
+Le module `domain` NE DEVRAIT PAS importer `use_cases` : les dépendances vont vers le centre (Palermo, 2008 ; Martin, 2012), et chaque couche ne dépend que de celles du dessous (Evans, 2015). Tant que chaque module de `use_cases` importe `domain`, l’absence de cycle le garantit, et un outil sait l’exiger (cargo-modules, 2026) ; il refuse alors aussi tout cycle à l’intérieur de `domain`. Sur la place des interfaces, les sources divergent : Martin (2012) les met dans la couche des cas d’utilisation, Palermo (2008) autour du modèle ; le gabarit les a déjà sorties dans leurs packages, et laisse le domaine en importer une.
+
+**Ce qui réfuterait ces couches.** Une application dont chaque cas d’utilisation ne fait qu’appeler une fonction du domaine : la couche ne coordonne rien, et un seul module suffit.
+
+**Où vit un invariant.** Trois moyens, dans l’ordre que donnent les lignes directrices des bibliothèques de Rust (Rust Library Team, 2026) : la contrainte statique d’abord, le contrôle à l’exécution ensuite.
+
+@cols 0.2 0.28 0.26 0.26
+| Moyen | Ce qu’il garantit | Nom publié | Coût |
+| Un type qui n’admet que les valeurs valides | L’état invalide ne se construit pas ; le contrôle se fait une fois, à la construction. | *newtype* (Rust Library Team, 2026) ; analyser plutôt que valider (King, 2019) | Des types et des fonctions de conversion en plus (Wlaschin, 2013). |
+| Un type par état | Une opération interdite dans un état ne se compile pas. | *typestate* (Strom et Yemini, 1986 ; Biffle, 2019) | Des réaffectations malaisées dans une boucle ; une documentation dispersée entre les types (Biffle, 2019). |
+| Un contrôle à l’exécution, ou un test | Le refus, ou la détection. | Le refus d’une opération d’un port ; le champ « Invariants » de la fiche [[crible-fiche]] | Rien ne le rappelle à l’appelant suivant. |
+
+King (2019) place l’analyse à la frontière du programme, avant tout traitement ; aucune des sources lues ne parle de ports. Le placement qui suit est donc propre au document. L’adapter analyse l’entrée brute et construit le type ; le port ne porte que ce type ; l’application ne contrôle pas une seconde fois. Un type auquel deux modules donnent le même sens va au shared kernel, décision D7 [[decisions-interaction]] ; son constructeur y contrôle l’invariant et ne décide aucune autre règle du domaine : c’est le jugement de R6 [[gabarit-verifier]]. Sinon chaque port garde son type, et le connecteur traduit. Tout ne s’écrit pas en type, et ces lignes directrices le concèdent : ce qui reste est un test.
+
+**Ce qui réfuterait ce placement.** L’alternative est un contrôle dans l’application, à chaque opération. Ce qui y ramènerait : un type que ses appelants contournent par une conversion sans contrôle ; l’invariant n’est alors plus tenu par personne.
+
+@page gabarit-donnees | Le gabarit hexagonal | Les données et le temps | Disposer les données pour les traitements, composer beaucoup d’entités, tenir une boucle en temps réel : trois choix de l’intérieur, et ce qu’ils demandent aux frontières
+
+La qualité que vise le document reste la maintenabilité [[architecture-reference]]. Cette section ne promet aucun gain de vitesse : elle dit où trois choix se rangent, et ce que le gabarit ne doit pas empêcher. Aucun coût n’y est chiffré d’autorité : les sources lues affirment plus qu’elles ne mesurent, et les paragraphes qui citent un coût le disent.
+
+**Disposer les données.** Le *data-oriented design* conçoit les traitements d’après des données bien formées, la bonne forme dépendant du matériel visé et des traitements eux-mêmes (Fabian, 2018). Deux dispositions s’opposent (Sharp, 2019), qui ne mesure aucun temps.
+
+@cols 0.2 0.22 0.3 0.28
+| Disposition | Ce qu’elle garde ensemble | Ce qu’elle sert | Ce qu’elle coûte |
+| Tableau de structures | Les champs d’un même enregistrement. | L’accès à un enregistrement entier. | Les valeurs d’un champ ne sont pas contiguës : rien ne se charge d’un bloc. |
+| Structure de tableaux | Les valeurs d’un même champ. | Un traitement qui parcourt un champ : des chargements contigus, que le processeur vectorise. | Les champs d’un enregistrement sont dispersés. |
+
+La disposition est une décision qu’un module cache, au sens de Parnas (1972) : elle appartient à ce que le module possède, et un port ne la montre pas. Le lot qui traverse un port a sa propre disposition, fixée par le port ; le module convertit la sienne à la traversée. La changer ne touche donc ni l’arbre ni une règle.
+
+**Un port passe un lot.** Une opération d’un port NE DEVRAIT PAS être appelée une fois par élément dans la boucle la plus interne d’un traitement : elle reçoit ou rend l’ensemble. Quand un port s’appelle par une table virtuelle, l’appel coûte quelques cycles de plus qu’un appel direct si sa cible est prédite, et dix à vingt sinon (Fog, 2026) ; ce sont des estimations, non des mesures. Dans une boucle interne, la cible est prédite, et ce coût seul est faible ; le critère tient à une déduction du document : un appel par élément empêche les chargements contigus que sert la structure de tableaux. Ce qui réfuterait le critère : une mesure, sur le dépôt, qui donne le même temps avec un appel par élément.
+
+**Composer beaucoup d’entités.** Dans l’entity component system, une *entity* n’est qu’un identifiant, un *component* une donnée sans méthode, et un *system* le code qui parcourt toutes les *entities* portant tel *component* (Adam Martin, 2007). Un magasin unique les porte tous, et un ordonnanceur lit les accès que chaque *system* déclare : deux *systems* ne s’exécutent pas en parallèle s’ils accèdent au même type de *component* et que l’un des deux l’écrit (Bevy, 2026). Tasnim et Zhao (2026) donnent à chaque *system* la paire de ce qu’il lit et de ce qu’il écrit. Ce sont les trois conditions de Bernstein (1966), lues sur les types de *components* ; l’orthogonalité n’en garde que la troisième [[crible-orthogonalite]]. Le rapprochement est propre au document, aucune source lue ne le fait. Il s’arrête là : l’entity component system règle l’accès, non la possession. Plusieurs *systems* peuvent écrire le même *component* l’un après l’autre, quand la décision D8 veut un seul module écrivain par donnée [[decisions-interaction]]. Trois placements sont possibles.
+
+@cols 0.24 0.3 0.26 0.2
+| Placement | Ce que devient le magasin | Ce qu’il touche | Quand |
+| (a) À l’intérieur d’un module | Ce que ce module possède ; les *systems* vivent dans son domaine. | Rien, si l’outil est écrit dans le module ; R0, s’il est un package externe [[gabarit-verifier]]. | Par défaut. |
+| (b) À la place des modules | Une donnée commune à tout le dépôt ; les *systems* remplacent les applications. | C’est l’option (d) que la décision D6 exclut, et le fait qui réfute D8 : une donnée que plusieurs écrivent. L’orthogonalité se lirait sur les accès déclarés, non sur des champs privés : un autre gabarit. | Jamais dans cette architecture de référence [[reference]]. |
+| (c) Une bibliothèque technique, ou un package externe | L’outil est partagé ; chaque module garde son propre magasin. | R0 ou R7 : une liste, ou une bibliothèque technique de plus. | Dès que deux modules en ont l’usage. |
+
+Le choix par défaut est (a), et d’abord de ne pas en prendre : quand les sortes d’*entities* sont peu nombreuses, un tableau par sorte suffit (hecs, 2026). La seule mesure lue compare quatre dispositions sur un seul essai (Tasnim et Zhao, 2026). Ce qui réfuterait (a) : deux modules qui doivent parcourir les mêmes *entities* à chaque pas ; c’est d’abord le signe d’une frontière fausse, décision D2 [[decisions-structure]].
+
+**Tenir une boucle en temps réel.** Deux questions, que le patron Game Loop pose ensemble (Nystrom, 2014) : qui tient la boucle, et de combien le temps avance à chaque tour. Du code qu’on appelle rend la main ; un cadre appelle le code (Fowler, 2005). Dans le gabarit, le configurator est le programme ; quand une technologie exige la boucle, il la cède à un driving adapter [[gabarit-choix]]. Pour le pas, Fiedler (2004) accumule le temps écoulé, le consomme par pas entiers de durée fixe, et affiche un état interpolé : le résultat ne dépend plus de la cadence d’affichage. Un schéma symplectique demande de son côté un pas constant pour garder son énergie sans dérive (Hairer, 1997). Les deux raisons ne sont réunies dans aucune source lue ; le partage qui suit est propre au document.
+
+@cols 0.24 0.76
+| Qui | Ce qu’il tient |
+| Le configurator | Le programme ; il cède la boucle au driving adapter qui la réclame. |
+| Le driving adapter | La boucle, l’accumulation du temps écoulé, l’interpolation de ce qui s’affiche. |
+| L’application | Le pas constant : une opération de son driving port avance d’un nombre entier de pas. |
+
+L’alternative est un pas égal au temps écoulé. Ce qui la ferait prendre : un schéma à pas adaptatif que le domaine exige ; le pas reste alors l’affaire du domaine, jamais celle de l’affichage.

@@ -1,0 +1,5 @@
+# https://github.com/crate-ci/typos/blob/master/docs/reference.md
+# `check lints.spelling` runs typos on the files that Git tracks.
+
+[default.extend-words]
+facter = "facter" # nixos-facter, which detects the hardware of a NixOS host.

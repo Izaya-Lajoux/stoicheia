@@ -1,0 +1,22 @@
+# Checks Cargo.lock each day against the latest advisory database, which `check` does not:
+# it reads the database that devenv.lock pins, so that its result depends on the repository alone.
+# https://github.com/rustsec/rustsec/tree/main/cargo-audit, as .cargo/audit.toml sets.
+name: Advisories
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # No step pushes: the token leaves with the checkout.
+      - uses: ./.github/actions/development-shell
+      - run: devenv shell -- cargo audit

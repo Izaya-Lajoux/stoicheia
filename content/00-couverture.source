@@ -1,0 +1,13 @@
+@cover
+Titre | Du composant au port
+Sous-titre | Une architecture de référence pour le monolithe modulaire : un crible pour classer, un gabarit hexagonal pour ranger, une étude de cas pour éprouver
+Mention | Document de méthode
+Résumé | Comment décider de la forme d’un morceau de logiciel, parmi six : module, adapter, configurator, bibliothèque technique, shared kernel ou policy ; où le placer dans une architecture Ports & Adapters ; quelles règles le gardent à sa place ; quelles décisions tiennent l’ensemble, et quand en changer ; et ce que donne la méthode, appliquée de bout en bout à une simulation gravitationnelle à N corps.
+Chapitres | Neuf chapitres : {chapitres}.
+Comptes | {termes} termes fixés, dont {entrees} par une entrée raisonnée ; {decisions} décisions et leurs {liens} liens ; onze règles ; quatre conséquences démontrées ; {references} références, dont {relues} relues en entier. Sans code : arbres, tableaux et formules.
+@edition texte: Note | **Fichier texte.** Ce fichier porte tout le fond du document, sans mise en page. Les infographies y sont rendues par leur contenu, en tableaux et en phrases ; les arbres, en listes emboîtées.
+@endcover
+
+@navigation sommaire | Carte du document
+@navigation aide | Aide-mémoire
+@navigation table-des-termes | Table des termes

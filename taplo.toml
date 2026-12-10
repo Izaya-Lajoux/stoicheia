@@ -1,0 +1,6 @@
+# https://taplo.tamasfe.dev/configuration/file.html
+# treefmt chooses the files; this file only sets the style.
+
+[formatting]
+align_comments = false # Aligned comments move whenever a neighbouring line changes.
+column_width = 100

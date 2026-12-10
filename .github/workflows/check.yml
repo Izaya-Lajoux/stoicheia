@@ -1,0 +1,22 @@
+# Runs the commands of a workstation, in the development shell: every check, then the binaries.
+# https://devenv.sh/integrations/github-actions/
+name: Check
+
+on:
+  # Once for each change: a pull request is the only way into main,
+  # and the pre-push hook has already run the same command on the branch.
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # No step pushes: the token leaves with the checkout.
+      - uses: ./.github/actions/development-shell
+      - run: devenv shell -- check
+      - run: devenv shell -- build

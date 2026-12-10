@@ -1,0 +1,134 @@
+[workspace]
+resolver = "3"
+members = [
+  "source/configurators/command-line",
+  "source/edition/application",
+  "source/edition/driven-adapters/for-reading-content/source-files",
+  "source/edition/driven-adapters/for-reading-content/test-double",
+  "source/edition/driven-ports/for-reading-content",
+  "source/edition/driving-adapters/for-inspecting-content/command-line",
+  "source/edition/driving-ports/for-inspecting-content",
+  "toolchain/application",
+  "toolchain/configurator",
+  "toolchain/driven-adapters/for-executing-jobs/development-shell",
+  "toolchain/driven-adapters/for-executing-jobs/test-double",
+  "toolchain/driven-adapters/for-inspecting-changes/git",
+  "toolchain/driven-adapters/for-inspecting-changes/test-double",
+  "toolchain/driven-adapters/for-reporting-progress/terminal",
+  "toolchain/driven-adapters/for-reporting-progress/test-double",
+  "toolchain/driven-ports/for-executing-jobs",
+  "toolchain/driven-ports/for-inspecting-changes",
+  "toolchain/driven-ports/for-reporting-progress",
+  "toolchain/driving-adapters/for-operating-repository/command-line",
+  "toolchain/driving-ports/for-operating-repository",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["Izaya Lajoux"]
+publish = false
+
+[workspace.dependencies]
+# Without the default features: no colors, so no terminal crates for each platform.
+clap = { version = "4", default-features = false, features = [
+  "derive",
+  "error-context",
+  "help",
+  "std",
+  "usage",
+] }
+edition-application = { path = "source/edition/application" }
+edition-driven-adapter-for-reading-content-source-files = { path = "source/edition/driven-adapters/for-reading-content/source-files" }
+edition-driven-adapter-for-reading-content-test-double = { path = "source/edition/driven-adapters/for-reading-content/test-double" }
+edition-driven-port-for-reading-content = { path = "source/edition/driven-ports/for-reading-content" }
+edition-driving-adapter-for-inspecting-content-command-line = { path = "source/edition/driving-adapters/for-inspecting-content/command-line" }
+edition-driving-port-for-inspecting-content = { path = "source/edition/driving-ports/for-inspecting-content" }
+serde_json = "1"
+toolchain-application = { path = "toolchain/application" }
+toolchain-driven-adapter-for-executing-jobs-development-shell = { path = "toolchain/driven-adapters/for-executing-jobs/development-shell" }
+toolchain-driven-adapter-for-executing-jobs-test-double = { path = "toolchain/driven-adapters/for-executing-jobs/test-double" }
+toolchain-driven-adapter-for-inspecting-changes-git = { path = "toolchain/driven-adapters/for-inspecting-changes/git" }
+toolchain-driven-adapter-for-inspecting-changes-test-double = { path = "toolchain/driven-adapters/for-inspecting-changes/test-double" }
+toolchain-driven-adapter-for-reporting-progress-terminal = { path = "toolchain/driven-adapters/for-reporting-progress/terminal" }
+toolchain-driven-adapter-for-reporting-progress-test-double = { path = "toolchain/driven-adapters/for-reporting-progress/test-double" }
+toolchain-driven-port-for-executing-jobs = { path = "toolchain/driven-ports/for-executing-jobs" }
+toolchain-driven-port-for-inspecting-changes = { path = "toolchain/driven-ports/for-inspecting-changes" }
+toolchain-driven-port-for-reporting-progress = { path = "toolchain/driven-ports/for-reporting-progress" }
+toolchain-driving-adapter-for-operating-repository-command-line = { path = "toolchain/driving-adapters/for-operating-repository/command-line" }
+toolchain-driving-port-for-operating-repository = { path = "toolchain/driving-ports/for-operating-repository" }
+
+# Based on the Embark standard lints, version 6: https://github.com/EmbarkStudios/rust-ecosystem
+# Left out: the lints that Clippy has since removed or renamed.
+# A group comes first (priority -1), so that a single lint can override it.
+[workspace.lints.rust]
+unsafe_code = "deny" # #[allow(unsafe_code)] where a module needs it, with the reason.
+future_incompatible = { level = "warn", priority = -1 }
+nonstandard_style = { level = "warn", priority = -1 }
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+await_holding_lock = "warn"
+char_lit_as_u8 = "warn"
+checked_conversions = "warn"
+dbg_macro = "warn"
+debug_assert_with_mut_call = "warn"
+doc_markdown = "warn"
+empty_enums = "warn"
+enum_glob_use = "warn"
+exit = "warn"
+expl_impl_clone_on_copy = "warn"
+explicit_deref_methods = "warn"
+explicit_into_iter_loop = "warn"
+fallible_impl_from = "warn"
+filter_map_next = "warn"
+flat_map_option = "warn"
+float_cmp_const = "warn"
+fn_params_excessive_bools = "warn"
+if_let_mutex = "warn"
+implicit_clone = "warn"
+imprecise_flops = "warn"
+inefficient_to_string = "warn"
+invalid_upcast_comparisons = "warn"
+large_digit_groups = "warn"
+large_stack_arrays = "warn"
+large_types_passed_by_value = "warn"
+let_unit_value = "warn"
+linkedlist = "warn"
+lossy_float_literal = "warn"
+macro_use_imports = "warn"
+manual_ok_or = "warn"
+map_err_ignore = "warn"
+map_flatten = "warn"
+map_unwrap_or = "warn"
+match_same_arms = "warn"
+match_wild_err_arm = "warn"
+match_wildcard_for_single_variants = "warn"
+mem_forget = "warn"
+missing_enforced_import_renames = "warn"
+mut_mut = "warn"
+mutex_integer = "warn"
+needless_borrow = "warn"
+needless_continue = "warn"
+needless_for_each = "warn"
+option_option = "warn"
+path_buf_push_overwrite = "warn"
+ptr_as_ptr = "warn"
+rc_mutex = "warn"
+ref_option_ref = "warn"
+rest_pat_in_fully_bound_structs = "warn"
+same_functions_in_if_condition = "warn"
+semicolon_if_nothing_returned = "warn"
+single_match_else = "warn"
+string_add_assign = "warn"
+string_add = "warn"
+string_lit_as_bytes = "warn"
+todo = "warn"
+trait_duplication_in_bounds = "warn"
+unimplemented = "warn"
+unnested_or_patterns = "warn"
+unused_self = "warn"
+useless_transmute = "warn"
+verbose_file_reads = "warn"
+zero_sized_map_values = "warn"

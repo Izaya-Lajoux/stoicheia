@@ -1,0 +1,121 @@
+@chapter Audit | La grille d’audit, auditée ; la façon de l’appliquer ; ce qui est vérifié, et ce qui reste ouvert.
+
+@page audit-grille | Audit | La grille, auditée | Quinze exigences brutes deviennent seize critères décidables : onze se jugent sur une ligne, cinq sur le document
+
+Une grille d’audit peut être mal faite : un critère flou laisse passer ce qu’il devait arrêter, deux critères qui se recouvrent comptent deux fois le même écart, un critère sans fondement impose un goût. La grille est donc éprouvée avant de servir. Le point de départ est la liste des exigences que le document doit satisfaire, prises telles qu’on les énonce. Cinq méta-critères les éprouvent ; chaque échec transforme l’exigence ; le passage suivant éprouve la grille transformée, jusqu’à ce qu’un passage ne change plus rien.
+
+@cols 0.15 0.45 0.4
+| Méta-critère | Question posée à chaque critère | Exigence qui y échoue, telle qu’on l’énonce |
+| Décidable | Dit-il comment on le mesure, et à partir de quand il échoue ? | « Qualité académique » : personne ne sait dire quand elle manque. |
+| Fondé | Vient-il d’une exigence du document, d’une norme ou d’un usage établi, plutôt que d’un goût ? | Aucune : chaque exigence a un fondement. |
+| Distinct | Mesure-t-il autre chose que les autres critères, par un autre moyen ? | Quatre interdits de forme, tous détectés par une liste et un motif, comptés comme quatre critères. |
+| Couvrant | Chaque exigence a-t-elle un critère, et chaque critère une exigence ? | Les résumés, qu’aucune exigence ne compare à ce qu’ils résument. |
+| Situé | Se juge-t-il sur une ligne, ou est-il déclaré critère du document ? | « S’ouvre sur sa réponse », qui se juge sur une section entière et non sur une ligne. |
+
+@figure grid
+@endfigure
+
+**Des exigences aux critères.** Le tableau dit, pour chacune des quinze exigences, le méta-critère auquel elle échoue et les critères qu’elle devient.
+
+@cols 0.33 0.27 0.4
+| Exigence telle qu’énoncée | Méta-critère en échec | Devient |
+| Qualité académique | Décidable, Distinct | Exactitude, Source, Notation, Clarté |
+| Exactitude | Aucun ; précisée : ni plus ni moins que ce qui se démontre | Exactitude |
+| Sources établies, rien d’inventé | Aucun ; dédoublée entre la ligne et le document | Source, Notation ; Citations et références |
+| Raisonnement critique | Décidable | Réfutation, Clarté |
+| Cohérence | Couvrant : les résumés échappent | Cohérence, Fidélité |
+| Infographies | Décidable, Situé | Fidélité de chaque légende ; Renvois |
+| Un terme, un sens | Aucun | Un terme, un sens |
+| Termes anglais traduits | Aucun | Glossaire |
+| Sans abréviation | Distinct | Interdits |
+| Sans code | Distinct | Interdits |
+| Sans marque de provenance | Distinct | Interdits |
+| Sans vocabulaire d’un projet particulier | Distinct | Interdits |
+| Soin de la lecture et de la forme | Décidable | Mise en page ; Compilation propre, Renvois |
+| Document autonome | Situé | Autonomie |
+| S’ouvre sur sa réponse | Situé | Ouverture |
+
+@page audit-criteres | Audit | Les critères | Onze critères de ligne et cinq critères de document, le seuil de chacun est zéro ; trois critères d’ensemble
+
+Chaque critère se pose comme une question à laquelle une ligne, ou le document entier, répond oui ou non. Le seuil est le même pour tous : un seul écart fait échouer la ligne, et l’écart est corrigé avant de passer à la suivante. La colonne de droite dit pourquoi le critère existe ; aucun ne repose sur un goût.
+
+@cols 0.15 0.37 0.24 0.24
+| Critère de ligne | Question | Mesure | Fondement |
+| Exactitude | La ligne dit-elle vrai, sans affirmer plus que ce qui se démontre ? | Relecture contre la source ; recalcul des formules et des nombres. | Une méthode s’applique : une erreur s’y recopie dans chaque dépôt. |
+| Cohérence | S’accorde-t-elle avec chaque autre énoncé du même objet, texte, tableau ou figure ? | Confrontation avec les autres énoncés de l’objet. | Deux énoncés contraires laissent le lecteur choisir, et la règle cesse d’en être une. |
+| Fidélité | Un résumé dit-il ce que dit la section résumée, sans omission qui en change le sens ? Sont des résumés : sous-titres, aide-mémoire, légendes, couverture. | Comparaison terme à terme avec la section résumée. | Le résumé est ce qu’on relit ; il doit valoir la section. |
+| Source | Une idée attribuable est-elle attribuée, et la source dit-elle ce qu’on lui fait dire ? | Confrontation avec la source. | Usage académique de l’attribution. |
+| Notation | Chaque signe est-il établi, et déclaré avant usage ? | Recherche de sa déclaration [[lire]]. | Aucun signe inventé. |
+| Un terme, un sens | Le terme a-t-il le sens et la graphie de son entrée ? | Comparaison avec la nomenclature [[nomenclature-methode]]. | ISO 704:2022. |
+| Glossaire | Un terme anglais employé a-t-il son entrée ? | Recherche à la table des termes [[table-des-termes]]. | Les conventions de langue [[lire]]. |
+| Clarté | Chaque reprise désigne-t-elle sans ambiguïté ce qu’elle reprend ? | Lecture de la ligne avec la seule ligne qui la précède. | Une section se lit seule, dans le désordre. |
+| Réfutation | Un choix dit-il son alternative et ce qui le ferait abandonner ? | Recherche des deux énoncés. | La critique de chaque choix [[gabarit-choix]]. |
+| Interdits | La ligne est-elle sans abréviation, sans code, sans marque de provenance, sans vocabulaire propre à un projet particulier ? | Six recherches par motif ; chaque occurrence est lue. | Les conventions de langue ; un texte de méthode parle d’une seule voix et ne dépend d’aucun projet. |
+| Mise en page | La ligne tient-elle dans sa colonne, sans mot coupé ni débordement ? | Pages rendues ; journal de compilation. | Impression A4 et lecture à l’écran. |
+
+@cols 0.2 0.5 0.3
+| Critère de document | Mesure | Fondement |
+| Compilation propre | Zéro erreur, zéro boîte qui déborde, zéro renvoi indéfini, zéro page vide, au journal de compilation et dans le fichier imprimable. | Un document qui déborde ne s’imprime pas proprement. |
+| Renvois | Chaque renvoi mène à une section existante ; chaque figure est appelée et porte une légende. | La navigation cliquable. |
+| Citations et références | Chaque repère cité figure aux références ; chaque référence est citée au moins une fois. | Usage académique. |
+| Ouverture | Le document s’ouvre sur sa réponse ; chaque section a un sous-titre qui répond à sa question. | Aller à l’essentiel d’abord [[reponse]]. |
+| Autonomie | Chaque terme, signe et règle employés sont définis dans le document. | Un document qu’on lit sans autre source ; les références servent à vérifier. |
+
+@box La grille, auditée à son tour : rien ne change
+Les cinq méta-critères, appliqués à la grille, ne trouvent aucun échec. Chaque critère a sa mesure et un seuil nul : il est décidable. Chacun a un fondement écrit dans la colonne de droite. Les mesures diffèrent deux à deux : la cohérence confronte deux énoncés quelconques, la fidélité un résumé et sa section ; l’exactitude juge le vrai, le critère Source juge l’attribution. Chacune des quinze exigences mène à un critère au moins, et chaque critère vient d’une exigence au moins, comme le montre la figure. Chaque critère est situé. La grille est un point fixe.
+@end
+
+**Trois critères d’ensemble.** La grille ne voit ni un terme mal choisi mais employé partout de la même façon, ni un raisonnement juste ligne à ligne et troué dans son ensemble. Trois critères, qui se jugent sur le document entier, s’y ajoutent.
+
+@cols 0.2 0.42 0.38
+| Critère d’ensemble | Question | Moyen |
+| Nomenclature | Chaque terme a-t-il une écriture, une règle de langue, une source, et aucun synonyme ? | La table des termes [[table-des-termes]] ; la recherche des termes écartés dans tout le texte [[termes-discutes]]. |
+| Raisonnement | Chaque choix dit-il le problème qu’il résout, les options écartées, et le problème qu’il crée ? | Les fiches de décision ; la matrice des liens, calculée à partir d’elles [[decisions-carte]]. |
+| Preuve des sources | Chaque référence dit-elle si elle a été rouverte ? | La colonne « Preuve » des deux listes de références [[normes]] [[sources]]. |
+
+**Ce que la grille ne mesure pas.** La justesse d’un choix d’architecture : elle vérifie qu’un choix porte son alternative et sa réfutation, non qu’il soit le meilleur. La qualité d’une page : elle mesure qu’une page ne déborde pas et qu’un résumé est fidèle, non qu’elle plaise. Ces deux jugements restent ouverts, et la critique de chaque choix les laisse au lecteur [[gabarit-choix]].
+
+@page audit-methode | Audit | Appliquer la grille | Chaque ligne lue contre les onze critères, chaque écart consigné puis corrigé, des passages jusqu’à n’en plus trouver ; puis une seconde lecture
+
+**La méthode.** Chaque ligne des fichiers sources se lit contre les onze critères de ligne : un paragraphe, une ligne de tableau, un élément de liste, un titre de section, une directive de mise en page, une étiquette ou une légende de figure. Un écart se consigne dans un journal, avec son lieu, son critère et sa correction, puis se corrige dans le fichier source avant la ligne suivante. Une correction peut créer l’écart qu’elle ne cherchait pas : les lignes corrigées se relisent donc au passage suivant, et l’audit s’arrête quand un passage ne trouve rien. Une seconde lecture, par un lecteur qui n’a pas écrit le texte, reprend ensuite le document rendu avec la même grille et le même journal ; elle s’arrête de la même façon.
+
+**Refaire l’audit.** Quatre critères se vérifient par outil : Interdits, Renvois, Citations et références, par trois des contrôles du fichier texte [[audit-controles]] ; Compilation propre, par la production du fichier imprimable, qui s’arrête sur une erreur, une boîte qui déborde, un caractère absent de sa police, un avertissement ou une figure jamais appelée, et par son contrôle, qui signale une page vide. Les douze autres demandent une lecture : ligne par ligne pour les dix critères de ligne restants, section par section pour l’ouverture et l’autonomie, avec un journal tenu au fil de la lecture. Les trois critères d’ensemble se jugent sur le document entier, chacun par le moyen que donne son tableau [[audit-criteres]].
+
+@page audit-controles | Audit | Ce qui est vérifié, et comment | Des contrôles par outil : pour chacun, son moyen et la mesure obtenue
+
+@edition texte: Chaque contrôle porte sur ce fichier, tel qu’il est produit à partir de ses fichiers sources.
+@edition mise-en-page: Le document existe en deux fichiers, produits à partir des mêmes fichiers sources : un fichier texte, qui en porte tout le fond sans mise en page, et ce fichier imprimable. Les sept premiers contrôles portent sur le fichier texte, les sept suivants sur le fichier imprimable.
+
+@cols 0.16 0.44 0.4
+| Contrôle | Moyen | Résultat |
+| Termes écartés | Recherche de {{N_ECARTES}} écritures écartées dans tout le texte, hors de la table des termes, de la section des termes discutés et des passages entre guillemets, qui citent un terme écarté. | {{R_ECARTES}} |
+| Interdits | Abréviations, mots en capitales hors de la liste fermée, vocabulaire exclu, blocs de code, marques de provenance, tutoiement du lecteur. | {{R_INTERDITS}} |
+| Citations | Chaque repère du texte a sa référence ; chaque référence est citée. | {{R_CITATIONS}} |
+| Renvois | Chaque renvoi mène à une section existante. | {{R_RENVOIS}} |
+| Formules | Chaque formule est analysée par deux outils de rendu. | {{R_FORMULES}} |
+| Tableaux | Chaque ligne a le nombre de colonnes de son en-tête. | {{R_TABLEAUX}} |
+| Matrice des décisions | Recalculée à partir des fiches à chaque production du fichier. | {{R_MATRICE}} |
+@edition mise-en-page: | Taille des caractères | Chaque caractère du fichier imprimable est mesuré. Plancher : une hauteur d’x de 1,2 millimètre ; 1 millimètre pour un indice de formule. | {{P_TAILLES}} |
+@edition mise-en-page: | Zone imprimable | Aucun signe ni aucun trait à moins de 10 millimètres du bord de la feuille. | {{P_MARGES}} |
+@edition mise-en-page: | Blocs d’un seul tenant | Aucune entrée, aucune fiche, aucune figure ni aucune ligne de tableau ne passe d’une page à la suivante ; un tableau ne se coupe qu’entre deux lignes, et aucune de ses pages n’en porte une seule. | {{P_INSECABLES}} |
+@edition mise-en-page: | Fidélité aux fichiers sources | Le texte du fichier imprimable est comparé, dans l’ordre, à celui des fichiers sources ; ce qu’il porte en plus ne peut être que formules, dessins, en-têtes de tableau répétés, marques de liste, points de conduite et numéros de page. | {{P_TEXTE}} |
+@edition mise-en-page: | Longueur de la ligne | Les signes de chaque ligne pleine du texte courant sont comptés, espaces comprises ; la médiane ne dépasse pas 80. | {{P_LIGNE}} |
+@edition mise-en-page: | Couleurs | Chaque couleur de texte tient 4,5 pour 1 sur le blanc, chaque couleur de trait 3 pour 1 ; chaque lettre et chaque chiffre tient 4,5 pour 1 sur le fond qui le porte. | {{P_COULEURS}} |
+@edition mise-en-page: | En-tête et pied | L’en-tête de chaque page, hors la couverture, nomme son chapitre et la première section qui s’y ouvre, sinon celle qui s’y poursuit ; à l’ouverture d’un chapitre, sa première section ; le pied donne la page sur le total et la page des trois repères ; aucune page n’est vide. | {{P_NAVIGATION}} |
+
+@page audit-limites | Audit | Ce qui reste ouvert | Chaque limite, ce qu’elle laisse ouvert, et comment la lever
+
+@cols 0.22 0.42 0.36
+| Limite | Ce qu’elle laisse ouvert | Comment la lever |
+| Les références non relues en entier | {{R_NON_RELUES}} | Rouvrir, pour chaque repère, le passage auquel il renvoie. |
+| Les dépendances de test | Hors l’interdit de R5, seule R2 règle les dépendances de test ; celles des adapters et des bibliothèques techniques ne le sont pas, et C2 ne les couvre pas. | Étendre chaque règle aux dépendances de test, ou dire par écrit pourquoi on s’y refuse. |
+| Les sous-gabarits, les grains et les bascules | Leur effet est déduit des règles ; seul le gabarit complet, à un package par port, est instancié, et les outils nommés pour lire les deux graphes ne sont pas essayés sur un dépôt [[gabarit-ajuster]]. | Instancier chaque sous-gabarit et chaque grain sur un dépôt, outils compris. |
+| L’intérieur, les données et le temps | Ces deux sections, et l’intérieur de la simulation qui les suit [[cas-interieur]], situent des travaux publiés dans le gabarit ; les placements sont déduits, aucun n’est instancié sur un dépôt, et aucun coût n’y est mesuré [[gabarit-interieur]] [[gabarit-donnees]]. | Monter le cas en deux couches, puis mesurer un appel de port par élément contre un appel par lot. |
+| La règle de langue 2 | Elle donne un texte français semé de termes anglais ; un lecteur peut la refuser. | L’inverser d’un bloc : chaque glose est déjà fixée [[table-des-termes]]. |
+| La carte des décisions | Ses liens viennent des fiches ; un lien qu’une fiche oublie n’apparaît pas. | Une relecture par quelqu’un qui a conduit un monolithe modulaire. |
+| Une seule grille | Ce que la grille ne mesure pas échappe à l’audit [[audit-criteres]]. | Une lecture sans grille, par quelqu’un qui applique la méthode à un dépôt. |
+| La liste exclue | La liste du vocabulaire exclu est tenue hors du document, pour qu’il n’en contienne aucun mot ; le lecteur qui n’a que le document ne peut pas refaire ce contrôle. | La joindre au document quand on transmet l’audit. |
+| Les seuils | Le seuil nul convient à un document de cette taille ; sur un corpus plus grand, il deviendrait une cible et non une mesure. | Garder le seuil nul pour les interdits, et échantillonner pour le reste. |
+@edition texte: | La mise en page | Ce fichier est un texte sans mise en page. | Le fichier imprimable. |
+@edition mise-en-page: | Le tirage | Le fichier imprimable, de {{P_PAGES}}, est contrôlé par outil et relu à l’écran ; il n’a pas été tiré sur papier. | Un tirage au format A4, relu page par page. |
+

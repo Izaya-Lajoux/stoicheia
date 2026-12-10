@@ -1,0 +1,19 @@
+[package]
+name = "configurator-command-line"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+
+# The binary carries the name of the project, not that of its configuration.
+[[bin]]
+name = "stoicheia"
+path = "src/main.rs"
+
+[dependencies]
+edition-application.workspace = true
+edition-driven-adapter-for-reading-content-source-files.workspace = true
+edition-driving-adapter-for-inspecting-content-command-line.workspace = true
+
+[lints]
+workspace = true

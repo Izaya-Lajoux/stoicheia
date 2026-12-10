@@ -1,0 +1,13 @@
+# Build output of Cargo.
+/target
+
+# Cache of direnv, and the Git hook configuration that the development shell links.
+/.direnv
+/.pre-commit-config.yaml
+
+# Settings of editors: the repository stays independent of any editor.
+/.idea
+/.obsidian
+
+# State of devenv: its evaluation cache, the profile of the shell and the links of devenv build.
+/.devenv

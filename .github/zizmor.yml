@@ -1,0 +1,7 @@
+# The audits of zizmor that this repository turns off, each with its reason:
+# https://docs.zizmor.sh/configuration/
+rules:
+  # The self-repository syntax, `uses: $/…`, is too recent for actionlint, which rejects it:
+  # turn this audit back on once `check lints.workflows` accepts the syntax.
+  self-repository:
+    disable: true

@@ -1,0 +1,17 @@
+# https://lychee.cli.rs/
+# `check documents.links` runs lychee with --offline: it checks the links between files of the repository.
+# `lychee .` in the development shell also checks the links to the web.
+# A directory input skips hidden and ignored files, such as .direnv/ and target/.
+
+# Anchors such as #section must exist in the page they point to.
+include_fragments = "anchor-only"
+
+# Retries before a link counts as dead.
+max_retries = 4
+retry_wait_time = 2
+
+accept = [
+  "100..=103",
+  "200..=299",
+  "429", # Too many requests: a sign of rate limiting, not of a dead link.
+]

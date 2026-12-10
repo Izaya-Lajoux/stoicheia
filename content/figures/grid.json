@@ -1,0 +1,146 @@
+{
+  "titre_des_exigences": "Quinze exigences, telles quelles",
+  "trait_plein": "gardée, au plus précisée",
+  "trait_tirete": "transformée : décomposée, fusionnée ou déplacée vers le document",
+  "exigences": [
+    {
+      "nom": "Qualité académique",
+      "gardee": [],
+      "transformee": [
+        "Exactitude",
+        "Source",
+        "Notation",
+        "Clarté"
+      ]
+    },
+    {
+      "nom": "Exactitude",
+      "gardee": [
+        "Exactitude"
+      ],
+      "transformee": []
+    },
+    {
+      "nom": "Sources établies, rien d’inventé",
+      "gardee": [
+        "Source",
+        "Notation"
+      ],
+      "transformee": [
+        "Citations et références"
+      ]
+    },
+    {
+      "nom": "Raisonnement critique",
+      "gardee": [],
+      "transformee": [
+        "Clarté",
+        "Réfutation"
+      ]
+    },
+    {
+      "nom": "Cohérence",
+      "gardee": [
+        "Cohérence"
+      ],
+      "transformee": [
+        "Fidélité"
+      ]
+    },
+    {
+      "nom": "Infographies",
+      "gardee": [],
+      "transformee": [
+        "Fidélité",
+        "Renvois"
+      ]
+    },
+    {
+      "nom": "Un terme, un sens",
+      "gardee": [
+        "Un terme, un sens"
+      ],
+      "transformee": []
+    },
+    {
+      "nom": "Termes anglais traduits",
+      "gardee": [
+        "Glossaire"
+      ],
+      "transformee": []
+    },
+    {
+      "nom": "Sans abréviation",
+      "gardee": [],
+      "transformee": [
+        "Interdits"
+      ]
+    },
+    {
+      "nom": "Sans code",
+      "gardee": [],
+      "transformee": [
+        "Interdits"
+      ]
+    },
+    {
+      "nom": "Sans marque de provenance",
+      "gardee": [],
+      "transformee": [
+        "Interdits"
+      ]
+    },
+    {
+      "nom": "Sans vocabulaire d’un projet particulier",
+      "gardee": [],
+      "transformee": [
+        "Interdits"
+      ]
+    },
+    {
+      "nom": "Soin de la lecture et de la forme",
+      "gardee": [],
+      "transformee": [
+        "Mise en page",
+        "Compilation propre",
+        "Renvois"
+      ]
+    },
+    {
+      "nom": "Document autonome",
+      "gardee": [],
+      "transformee": [
+        "Autonomie"
+      ]
+    },
+    {
+      "nom": "S’ouvre sur sa réponse",
+      "gardee": [],
+      "transformee": [
+        "Ouverture"
+      ]
+    }
+  ],
+  "titre_des_criteres_de_ligne": "Onze critères de ligne",
+  "criteres_de_ligne": [
+    "Exactitude",
+    "Source",
+    "Notation",
+    "Clarté",
+    "Réfutation",
+    "Cohérence",
+    "Fidélité",
+    "Un terme, un sens",
+    "Glossaire",
+    "Interdits",
+    "Mise en page"
+  ],
+  "titre_des_criteres_de_document": "Cinq critères de document",
+  "criteres_de_document": [
+    "Citations et références",
+    "Renvois",
+    "Compilation propre",
+    "Autonomie",
+    "Ouverture"
+  ]
+}

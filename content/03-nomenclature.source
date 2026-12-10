@@ -1,0 +1,435 @@
+@chapter La nomenclature | Chaque terme du document : formé, écrit dans sa langue, sourcé, défini et critiqué ; les règles qui les tiennent ensemble, et les termes discutés.
+
+@page nomenclature-methode | La nomenclature | La méthode | Un terme, un sens, une écriture : sept principes pour former un terme, trois règles pour sa langue, une grille pour le définir
+
+Une nomenclature est une terminologie rangée selon des règles de dénomination fixées d’avance (ISO 1087:2019). Celle-ci suit trois normes : ISO 704:2022 pour former et choisir les termes, ISO 10241-1:2011 pour présenter une entrée, ISO/IEC/IEEE 24765:2017 pour le vocabulaire général du génie logiciel. Elle distingue, comme ISO 10241-1, le terme privilégié, le terme toléré et le terme déconseillé.
+
+**Former un terme.** Un terme proposé est jugé sur les sept principes d’ISO 704, traduits ici de l’édition anglaise. Quand deux principes se contredisent, la dernière colonne dit lequel l’emporte dans ce document.
+
+@cols 0.24 0.33 0.43
+| Principe | Ce qu’il demande | Arbitrage retenu |
+| Transparence | Le terme laisse deviner la notion. | Prime sur l’économie : un nom long et lisible vaut mieux qu’un nom court et opaque. |
+| Cohérence | Les termes voisins se forment de la même façon. | Les éléments du gabarit sont des noms d’agent : adapter, configurator, connecteur. |
+| Adéquation | Le terme n’égare pas par ses autres sens. | Un homonyme connu disqualifie un terme : « couplage temporel », « banc de test ». |
+| Économie linguistique | Le terme est aussi court que possible. | Cède devant la transparence ; aucune abréviation. |
+| Dérivabilité | Le terme se prête aux dérivés et aux composés. | Le nom d’un package se dérive de son chemin, règle R10. |
+| Correction linguistique | Le terme suit les règles de sa langue. | Un terme anglais adopté garde son pluriel anglais. |
+| Préférence pour la langue maternelle | Un terme de la langue l’emporte sur l’emprunt. | Cède devant la source pour les termes d’un patron publié : règle de langue 2. |
+
+**Choisir la langue d’un terme.** Trois règles, dans l’ordre ; la première qui s’applique décide.
+
+1. **Le terme est-il un mot-clé ou un identifiant d’un outil ?** Il s’écrit comme dans l’outil : package, crate, workspace, trait.
+2. **Le terme nomme-t-il un patron, un style ou une approche publiés que le document cite, ou un rôle dans ce patron ?** Il s’écrit comme dans sa source, en anglais : adapter, driving port, shared kernel, bounded context, test double. Sa glose française figure à la table des termes, et nulle part ailleurs [[table-des-termes]].
+3. **Sinon**, le terme est français, formé selon les sept principes : crible, gabarit, connecteur, couplage de changement.
+
+Douze sources relèvent de la règle 2 : Ports & Adapters (Cockburn, 2005 ; Cockburn et Garrido de Paz, 2024), Domain-Driven Design (Evans, 2003), les patrons de test de Meszaros (2007), les patrons de conception de Gamma, Helm, Johnson et Vlissides (1994), la *composition root* de Seemann (2011), l’Onion Architecture (Palermo, 2008), la Clean Architecture (Martin, 2012), l’entity component system (Adam Martin, 2007), le *typestate* (Strom et Yemini, 1986), le *newtype* (Rust Library Team, 2026), le patron Game Loop (Nystrom, 2014) et le *data-oriented design* (Fabian, 2018).
+
+**Pourquoi la règle 2 l’emporte sur la préférence pour la langue maternelle.** Un terme de patron sert d’abord à retrouver sa source et le dossier qui le porte : `driving-ports/`, `shared-kernel/`, `test-double/`. Le traduire donne deux noms à chaque élément du gabarit, l’un dans le texte, l’autre dans l’arbre. Un élément garde deux noms : la bibliothèque technique, propre au document, que la règle 3 veut française et que son dossier nomme `technical-libraries/`. Le choix de la règle 2 a un coût : le lecteur doit connaître une vingtaine de termes anglais, et la table des termes le paie d’une glose pour chacun. Ce qui le réfuterait : un lecteur qui ne lit pas l’anglais. La règle 2 s’inverse alors d’un bloc, puisque chaque glose est déjà fixée.
+
+**Écrire un terme.** Un terme anglais adopté s’écrit en romain et prend le pluriel anglais. L’italique signale un terme cité sans être adopté. La chasse fixe est réservée à ce qui s’écrit tel quel dans un dépôt : noms de dossiers, de fichiers, de packages, de commandes et d’opérations, mots-clés d’un outil.
+
+**Nommer un dossier, un package, un port.** En anglais, en toutes lettres, sans abréviation ; un à trois mots par paramètre. Un port se nomme `for-<gerund>-<object>` ; un package porte le nom dérivé de son chemin, règle R10 [[gabarit-arbre]]. Un module de langage reprend le nom de sa place, les tirets devenus tirets bas.
+
+**Définir un terme.** Les vingt-trois termes de la méthode ont une entrée raisonnée [[termes-pour-classer]] [[termes-pour-ranger]] ; tous les termes du document ont une ligne dans la table [[table-des-termes]]. Une entrée raisonnée donne une définition par le genre prochain et la différence spécifique, puis ce qui permet de l’appliquer, de la distinguer et de la discuter.
+
+@cols 0.2 0.8
+| Rubrique | Ce qu’elle dit |
+| Définition | Le genre, puis ce qui distingue le terme dans ce genre. Sans exemple, sans négation, sans le terme défini. |
+| Critère | La question fermée qui décide si un objet tombe sous le terme. |
+| N’est pas | Le voisin avec lequel on le confond le plus souvent, et ce qui l’en sépare. |
+| Relations | Les autres termes du document auxquels il se rattache. |
+| Source | L’auteur et l’année ; ou « propre au document » quand la définition est construite ici. |
+| Critique | La limite du terme, ou ce qui ferait réviser sa définition. |
+| Dans le cas | Ce qu’il désigne dans la simulation gravitationnelle de l’étude de cas [[cas-probleme]]. |
+
+@cols 0.24 0.76
+| Verdict | Rapport du terme à sa source |
+| conservé | Le sens de la source, sans changement. |
+| restreint | Le sens de la source, appliqué à un sous-ensemble seulement de ce qu’elle désigne. |
+| fixé | Un sens choisi parmi plusieurs usages courants, sans source unique. |
+| propre au document | Un terme construit ici, à partir de sources citées. |
+
+Les entrées sont rangées en deux groupes, qui suivent le document : les termes pour **classer** [[termes-pour-classer]], puis les termes pour **ranger** [[termes-pour-ranger]]. Quand une entrée a une place dans le gabarit, son chemin suit le terme.
+
+@page table-des-termes | La nomenclature | La table des termes | Chaque terme : son écriture, sa règle de langue, sa glose ou son terme source, les termes déconseillés, sa source
+
+La colonne « Règle » renvoie aux trois règles de langue [[nomenclature-methode]]. Pour un terme anglais, la troisième colonne donne sa glose française ; pour un terme français, son terme source en italique, ou sa définition courte. Un tiret marque l’absence de terme déconseillé.
+
+@cols 0.17 0.06 0.25 0.32 0.2
+| Terme privilégié | Règle | Glose ou terme source | Termes déconseillés, et pourquoi | Source |
+| adapter | 2 | adaptateur | — | Cockburn, 2005 |
+| anticorruption layer | 2 | couche anticorruption : ce qui traduit un modèle dans un autre pour protéger le second | — | Evans, 2003 |
+| application | 2 | même écriture en français ; l’intérieur d’un hexagone | « programme » : une application ne démarre pas seule | Cockburn, 2005 |
+| architecture de référence | 3 | *reference architecture* | « solution universelle » : Brooks (1987) soutient qu’aucune n’est en vue | Bass, Clements et Kazman, 2003 |
+| bibliothèque technique | 3 | dossier `technical-libraries/` | « utilitaires » : un fourre-tout sans critère d’entrée | Propre au document |
+| bounded context | 2 | contexte délimité | « contexte borné » : traduction concurrente | Evans, 2003 |
+| cas d’utilisation | 3 | *use case* : toutes les façons d’employer un système pour atteindre un but ; ici, une opération d’un driving port | — | Jacobson, Spence et Bittner, 2011, pour la notion |
+| composant | 3 | *component* | « candidat » : second nom du même objet | ISO/IEC/IEEE 24765:2017 |
+| configurator | 2 | configurateur | « racine de composition » : nomme un lieu du code, non un package | Cockburn et Garrido de Paz, 2024 |
+| connecteur | 3 | *connector* ; dossier `<other-module>/` | « liaison » : nom d’action parmi des noms d’agent ; évoque l’édition de liens | Shaw et Garlan, 1996 |
+| conséquence | 3 | proposition démontrée à partir des règles | — | Propre au document |
+| core domain | 2 | cœur du domaine | « cœur » seul : glose tronquée | Evans, 2003 |
+| couplage de changement | 3 | *change coupling* | « couplage temporel » : désigne aussi une dépendance à l’ordre des appels, et son auteur y a renoncé ; « couplage logique » : n’annonce pas ce qui est mesuré | D’Ambros, Lanza et Robbes, 2009 ; Tornhill, 2024 |
+| couche | 3 | *layer* : dans une application, module de langage qui ne dépend que de ceux du dessous | « couche » pour une famille ou un rang : le gabarit n’empile rien | Evans, 2015 |
+| crate | 1 | unité de compilation de Rust | « crate » pour ce qu’un manifeste déclare : c’est un package | Cargo, 2026 |
+| crible | 3 | *decision list* : liste de décision | « arbre de décision » : les questions se suivent sans se ramifier | Rivest, 1987 |
+| décision | 3 | *architecture decision* | — | Tyree et Akerman, 2005 |
+| dépendance | 3 | *dependency* | « appel » : un appel à l’exécution n’est pas une dépendance | Cargo, 2026 ; Martin, 2003 |
+| domaine | 3 | *domain* : la matière que le logiciel traite ; la couche du domaine en porte les règles | — | Evans, 2003 |
+| driven actor | 2 | acteur piloté | « acteur secondaire » : dit un rang, non qui commence la conversation | Cockburn et Garrido de Paz, 2024 |
+| driven adapter | 2 | adaptateur piloté | — | Cockburn et Garrido de Paz, 2024 |
+| driven port | 2 | port piloté | « port de sortie » : dit un sens des données, non qui commence | Cockburn et Garrido de Paz, 2024 |
+| driving actor | 2 | acteur pilotant | « acteur primaire » : dit un rang, non qui commence la conversation | Cockburn et Garrido de Paz, 2024 |
+| driving adapter | 2 | adaptateur pilotant | — | Cockburn et Garrido de Paz, 2024 |
+| driving port | 2 | port pilotant | « port d’entrée » : dit un sens des données, non qui commence | Cockburn et Garrido de Paz, 2024 |
+| famille | 3 | ensemble des packages rangés sous un même nom de dossier du gabarit | « couche » : le gabarit n’empile rien | Propre au document |
+| fiche | 3 | relevé à champs fixes : fiche de composant, fiche de décision | « fiche » pour une division du document | Propre au document |
+| forme | 3 | l’une des six sorties du crible | « type », « classe » : déjà pris par le langage | Propre au document |
+| gabarit | 3 | *template* : arbre de dossiers paramétré | « patron » : réservé à *pattern* ; « modèle » : réservé au modèle du domaine | Propre au document |
+| generic subdomain | 2 | sous-domaine générique | — | Evans, 2003 |
+| grain | 3 | *granularity* : partition des places de l’arbre en packages | — | Martin, 1996, pour la notion ; la partition est propre au document |
+| harnais de test | 3 | *test harness* | « banc de test » : se confond avec le banc d’essai, qui compare des performances | Comité français des tests logiciels, 2018 |
+| image | 3 | *frame* : l’état de tous les corps à un instant, tel qu’il est publié | — | Usage courant en simulation |
+| instantané | 3 | *snapshot* : l’état sauvegardé pour une reprise | « snapshot » dans le texte : terme général, non terme de patron | Usage courant |
+| invariant | 3 | *invariant* | — | Meyer, 1988 |
+| magasin | 3 | dans un entity component system, ce qui porte toutes les *entities* et leurs *components* | — | Bevy, 2026 |
+| manifeste | 3 | *manifest* : le fichier `Cargo.toml` | — | Cargo, 2026 |
+| module | 3 | *module* ; dossier `<module>/` | « module » pour le `mod` de Rust : dire « module de langage » | Parnas, 1972 ; Evans, 2003 |
+| monolithe modulaire | 3 | *modular monolith* | — | Su et Li, 2024 ; Richards et Ford, 2025 |
+| ordonnanceur | 3 | *schedule* : ce qui exécute les *systems* d’après les accès qu’ils déclarent | — | Bevy, 2026 |
+| orthogonalité | 3 | *orthogonality* | « indépendance » : deux modules orthogonaux peuvent s’appeler | Hunt et Thomas, 1999 |
+| package | 1 | paquet : ce qu’un manifeste décrit | — | Cargo, 2026 |
+| package externe | 1 | package qui n’est pas membre du workspace | « crate tierce » : un manifeste déclare des packages, et « tierce » préjuge de l’auteur | Cargo, 2026, pour chacun des deux mots |
+| patron | 3 | *pattern* | — | Gamma, Helm, Johnson et Vlissides, 1994 |
+| place | 3 | nœud de l’arbre du gabarit : un dossier, un package ou un module de langage, selon le grain | — | Propre au document |
+| policy | 2 | politique ; le patron Strategy, quand il porte une règle du domaine | « variante de règle » : périphrase | Evans, 2003 |
+| port | 2 | même écriture en français | « interface » seule : un port porte un but | Cockburn, 2005 |
+| raison de changer | 3 | *reason to change* | « fonctionnalité » : une fonctionnalité touche plusieurs raisons de changer | Parnas, 1972 ; Martin, 2003 |
+| rang | 3 | *level* : entier qui décroît le long de toute dépendance permise | « couche » : un rang ordonne, il ne contient rien | Lakos, 1996 |
+| règle | 3 | exigence décidable sur un dépôt | — | Propre au document |
+| section | 3 | division numérotée du document | « fiche », « page » : la première a un autre sens, la seconde tient à la mise en page | Propre au document |
+| shared kernel | 2 | noyau partagé | — | Evans, 2003 |
+| sous-gabarit | 3 | le gabarit complet moins les places que le crible laisse vides | « mode » : dit un réglage, non ce qui est retiré | Propre au document |
+| subdomain | 2 | sous-domaine | — | Evans, 2003 ; Vernon, 2013 |
+| suite de tests | 3 | *test suite* : l’ensemble des scénarios | « banc de test » pour les scénarios : le mot nomme aussi leur environnement | Comité français des tests logiciels, 2018 |
+| supporting subdomain | 2 | sous-domaine de soutien | — | Evans, 2003 ; Vernon, 2013 |
+| test d’architecture | 3 | *architectural fitness function* : test qui lit le graphe des dépendances et lui applique les règles | — | Ford, Parsons et Kua, 2017 |
+| test double | 2 | doublure de test ; deux variétés employées ici : *fake*, *spy* | « bouchon » : n’en nomme qu’une variété | Meszaros, 2007 |
+| version | 3 | *revision*, *commit* : état du dépôt qu’enregistre le gestionnaire de versions | — | Usage des gestionnaires de versions |
+| workspace | 1 | espace de travail : ensemble de packages résolus ensemble | — | Cargo, 2026 |
+
+**Termes cités sans être adoptés, et vocabulaire de l’étude de cas.** Le texte les emploie sous l’écriture de la deuxième colonne.
+
+@cols 0.27 0.36 0.07 0.3
+| Terme source | Écriture employée dans le texte | Règle | Source |
+| acyclic dependencies principle | principe des dépendances acycliques | 3 | Martin, 2003 |
+| architectural fitness function | cité en italique, à côté de « contrôle automatique d’une propriété d’architecture » | 3 | Ford, Parsons et Kua, 2017 |
+| array of structures, structure of arrays | tableau de structures, structure de tableaux | 3 | Sharp, 2019 |
+| Clean Architecture | Clean Architecture | 2 | Martin, 2012 |
+| common closure principle | principe de fermeture commune | 3 | Martin, 1996 |
+| common reuse principle | principe de réutilisation commune | 3 | Martin, 1996 |
+| Composite | patron Composite | 2 | Gamma, Helm, Johnson et Vlissides, 1994 |
+| composition root | cité en italique | 2 | Seemann, 2011 |
+| data-oriented design | cité en italique | 2 | Fabian, 2018 |
+| Domain-Driven Design | Domain-Driven Design | 2 | Evans, 2003 |
+| entity component system | entity component system ; ses trois mots, *entity*, *component* et *system*, cités en italique ; un *component* n’est pas un composant | 2 | Martin, 2007 |
+| Game Loop | patron Game Loop | 2 | Nystrom, 2014 |
+| information hiding | masquage de l’information | 3 | Parnas, 1972 |
+| kick-drift-kick | cité entre guillemets : nom d’une variante du saute-mouton | 3 | Usage courant en simulation gravitationnelle |
+| leapfrog | saute-mouton | 3 | Hairer, Lubich et Wanner, 2006 |
+| logical coupling, temporal coupling | cités en italique : anciens noms du couplage de changement | 3 | Gall, Hajek et Jazayeri, 1998 ; Tornhill, 2015 |
+| newtype | cité en italique | 2 | Rust Library Team, 2026 |
+| Onion Architecture | Onion Architecture | 2 | Palermo, 2008 |
+| osculating elements | éléments osculateurs | 3 | Murray et Dermott, 1999 |
+| parse, don’t validate | analyser plutôt que valider | 3 | King, 2019 |
+| Ports & Adapters, Hexagonal Architecture | Ports & Adapters ; l’adjectif « hexagonal » | 2 | Cockburn, 2005 |
+| property-based test | test fondé sur des propriétés | 3 | Claessen et Hughes, 2000 |
+| reuse/release equivalence principle | principe d’équivalence entre livraison et réutilisation | 3 | Martin, 1996 |
+| satisficing | cité en italique | 3 | Simon, 1956 |
+| silver bullet | cité en italique | 3 | Brooks, 1987 |
+| single responsibility principle | principe de responsabilité unique | 3 | Martin, 2003 |
+| softening | adoucissement | 3 | Aarseth, 2003 |
+| Strategy | patron Strategy | 2 | Gamma, Helm, Johnson et Vlissides, 1994 |
+| symplectic integrator | intégrateur symplectique | 3 | Hairer, Lubich et Wanner, 2006 |
+| trait | trait | 1 | Usage de Rust : une interface que des types réalisent |
+| typestate | cité en italique | 2 | Strom et Yemini, 1986 |
+| wicked problem | cité en italique | 3 | Rittel et Webber, 1973 |
+
+@page termes-discutes | La nomenclature | Les termes discutés | Vingt-trois choix de termes : pour chacun, le défaut du terme écarté, les autres termes écartés et le principe qui tranche ; dix termes gardés malgré une objection
+
+Chaque ligne se conteste séparément : il suffit de montrer que le défaut n’en est pas un, ou qu’un terme écarté satisfait mieux le principe cité.
+
+@cols 0.17 0.17 0.3 0.18 0.18
+| Terme écarté | Terme retenu | Défaut du terme écarté | Autres termes écartés | Principe décisif |
+| port pilotant, port piloté | driving port, driven port | Deux noms pour un élément : « port pilotant » dans le texte, `driving-ports/` dans l’arbre. | port d’entrée, port de sortie ; port primaire, port secondaire | Règle de langue 2 ; cohérence |
+| adapter pilotant, adapter piloté | driving adapter, driven adapter | Terme hybride : un mot anglais, un mot français. | adaptateur pilotant, adaptateur piloté | Règle de langue 2 |
+| acteur pilotant, acteur piloté | driving actor, driven actor | Traduits, quand l’adapter du même patron ne l’est pas. | acteur primaire, acteur secondaire | Règle de langue 2 ; cohérence |
+| noyau partagé | shared kernel | Deux noms : celui du texte, et le dossier `shared-kernel/`. | Aucun | Règle de langue 2 |
+| configurateur | configurator | Deux noms : celui du texte, et le dossier `configurators/`. | racine de composition | Règle de langue 2 |
+| double de test | test double | Traduction rare ; deux noms avec le dossier `test-double/`. | doublure de test ; bouchon | Règle de langue 2 |
+| sous-domaine ; cœur, soutien, générique | subdomain ; core domain, supporting subdomain, generic subdomain | Les termes d’une même source sont traduits pour les uns et gardés pour les autres, comme bounded context. | Aucun | Règle de langue 2 ; cohérence |
+| conception pilotée par le domaine ; architecture en oignon ; architecture propre | Domain-Driven Design ; Onion Architecture ; Clean Architecture | Des noms de patrons traduits, quand Ports & Adapters ne l’est pas. | Aucun | Règle de langue 2 ; cohérence |
+| liaison | connecteur | Un nom d’action parmi des noms d’agent ; le mot évoque l’édition de liens ; aucune source ne le porte. | raccord ; passerelle ; adapter de module | Cohérence ; adéquation |
+| banc de test, pour un port | harnais de test | Traduction non officielle de *test harness* ; se confond avec le banc d’essai. | pilote de test | Adéquation ; terme du glossaire français des tests |
+| banc de test, pour les scénarios | suite de tests | Un même terme pour deux notions : l’environnement, et l’ensemble des scénarios. | Aucun | Un terme, un sens |
+| couplage temporel | couplage de changement | Homonyme : le mot désigne aussi une dépendance à l’ordre des appels ; son auteur y a renoncé (Tornhill, 2024). | couplage logique ; couplage évolutif ; co-changement | Adéquation ; transparence |
+| crate tierce | package externe | Un manifeste déclare des packages, non des crates ; « tierce » préjuge de l’auteur ; « dépendance externe » est un second nom de la même chose. | dépendance tierce | Règle de langue 1 ; un terme, un sens |
+| espace de travail | workspace | Un mot-clé de Cargo traduit, quand « package » ne l’est pas. | Aucun | Règle de langue 1 ; cohérence |
+| snapshot | instantané | Un terme général gardé en anglais, quand « image » traduit *frame*. | cliché | Règle de langue 3 ; cohérence |
+| candidat | composant | Second nom du même objet. | Aucun | Un terme, un sens |
+| fiche, pour une division du document | section | Un même terme pour une division du document et pour le relevé d’un composant. | page | Un terme, un sens |
+| cas travaillé | étude de cas | Calque de l’anglais *worked example* ; l’usage français dit « étude de cas ». | exemple traité | Correction linguistique |
+| adaptation, pour un port | test et usage réel | Un terme sans définition, pour quatre objets : harnais, adapter, connecteur, test double. | branchement | Transparence |
+| mode | sous-gabarit | Dit un réglage, non ce qui est retiré ; « profil » nomme déjà les réglages de compilation de Cargo. | profil ; variante | Transparence ; cohérence |
+| hors patron ; gabarit pur | la source de la forme ; gabarit réduit au patron | Rangent parmi l’étranger et l’impur deux patrons publiés, le shared kernel et la policy (Evans, 2003). | mode pur ; forme étrangère | Adéquation |
+| granularité | grain | Nomme la propriété, non la partition choisie. | coupe | Un terme, un sens |
+| lexique raisonné ; glossaire de traduction | nomenclature ; table des termes | Un lexique définit ; une nomenclature fixe en plus les règles qui nomment (ISO 1087:2019), et ce chapitre les donne. | terminologie | Transparence |
+
+**Les termes gardés, et pourquoi.** Dix termes se discutent, et sont gardés.
+
+@cols 0.2 0.25 0.55
+| Terme gardé | Question posée | Réponse |
+| crible | Le mot dit-il la structure ? | Oui : des mailles successives, et la première qui retient décide. La structure est une liste de décision (Rivest, 1987). |
+| gabarit | Se confond-il avec « patron » ? | Non : un patron est une idée publiée, le gabarit est l’arbre qui l’instancie. Le mot nomme d’abord le modèle en grandeur réelle d’après lequel on construit une pièce de navire (Académie française, 2024). |
+| forme | Est-il trop général ? | Gardé, faute de mieux : « type » et « classe » appartiennent au langage. |
+| module | Est-il surchargé ? | Oui, et gardé : c’est le mot de Parnas (1972) et celui du monolithe modulaire. Le `mod` de Rust se dit « module de langage ». |
+| composant | Est-il trop large ? | Voulu large : il sert avant la décision. Son sens est le sens général d’ISO/IEC/IEEE 24765:2017. |
+| orthogonalité | Est-ce une métaphore ? | Un terme, depuis Hunt et Thomas (1999) ; le document lui donne quatre conditions vérifiables. |
+| bibliothèque technique | « Technique » est-il vague ? | Le mot s’oppose à « du domaine », et le critère d’entrée le borne : aucune règle du domaine, aucune entrée ni sortie. |
+| policy | Pourquoi pas le patron Strategy ? | Evans (2003) nomme policy la stratégie qui porte une règle du domaine ; c’est le cas ici. |
+| version | Pourquoi pas « commit » ? | La mesure vaut pour tout gestionnaire de versions ; « commit » est le mot d’un seul outil. |
+| hexagone | Est-ce un second nom du module ? | Toléré comme figure : l’hexagone est le dessin d’un module, non un terme. |
+
+@page termes-pour-classer | La nomenclature | Les termes pour classer | Onze termes, du composant à l’invariant
+
+@entry composant | — | fixé
+Définition | Morceau de logiciel désigné par ce qu’il fait, soumis au crible avant de recevoir une forme.
+Critère | Peut-on lui donner une raison de changer en une phrase ?
+N’est pas | Un package : selon sa forme, un composant devient un ou plusieurs packages, ou une policy à l’intérieur d’un package.
+Relations | Le crible lui donne une forme [[crible-regle]] ; une fiche le décrit [[crible-fiche]].
+Source | Sens général d’ISO/IEC/IEEE 24765:2017 : l’un des éléments qui composent un système ; plus large que le composant de Szyperski (1998), qui suppose déjà des interfaces contractuelles.
+Critique | Le mot sert avant la décision ; dès que la forme est fixée, on nomme la forme.
+Dans le cas | L’évaluation des forces, l’analyse orbitale, le stockage des instantanés.
+@endentry
+
+@entry raison de changer | — | conservé
+Définition | Motif qui oblige à modifier un composant : une décision de conception susceptible d’évoluer.
+Critère | Deux demandes de modification qui touchent ce composant procèdent-elles du même motif ?
+N’est pas | Une fonctionnalité : une fonctionnalité peut toucher plusieurs raisons de changer.
+Relations | Première condition de l’orthogonalité [[crible-orthogonalite]] ; champ de la fiche [[crible-fiche]].
+Source | Parnas (1972), découper selon les décisions susceptibles de changer ; Martin (2003), principe de responsabilité unique.
+Critique | Elle se prédit mal au début d’un projet ; le couplage de changement la mesure ensuite [[crible-couplage]].
+Dans le cas | La simulation change avec la loi de la dynamique ; l’analyse orbitale, avec les grandeurs qu’on veut lire.
+@endentry
+
+@entry orthogonalité | — | propre au document
+Définition | Relation entre deux composants qui satisfont ensemble quatre conditions : raisons de changer distinctes, écritures disjointes, tests séparés, changements internes isolés.
+Critère | Les quatre conditions tiennent-elles, et le couplage de changement reste-t-il sous le seuil ?
+N’est pas | L’absence de dépendance : deux modules orthogonaux peuvent s’appeler par leurs ports.
+Relations | Condition pour qu’un composant devienne un module [[crible-regle]].
+Source | Hunt et Thomas (1999) pour le terme : deux choses sont orthogonales quand changer l’une ne touche pas l’autre. Les quatre conditions sont propres au document ; elles assemblent Parnas (1972), Bernstein (1966), Meszaros (2007) et Martin (2003).
+Critique | Seule la condition d’écritures disjointes a une notation établie ; les trois autres se vérifient par des moyens, sans formule.
+Dans le cas | La simulation et l’analyse orbitale [[cas-crible]].
+@endentry
+
+@entry couplage de changement | — | conservé
+Définition | Mesure de la fréquence à laquelle deux composants changent dans les mêmes versions.
+Critère | Se calcule-t-elle sur l’historique des versions ?
+N’est pas | Une dépendance : deux composants sans dépendance peuvent changer toujours ensemble.
+Relations | Réfute l’orthogonalité au-dessus d’un seuil [[crible-couplage]].
+Source | D’Ambros, Lanza et Robbes (2009), *change coupling*. Gall, Hajek et Jazayeri (1998) décrivent la notion sous le nom de *logical coupling* ; Tornhill (2015) la nomme *temporal coupling*, puis y renonce pour *change coupling* (Tornhill, 2024). La formule par l’indice de Jaccard (1901) est propre au document.
+Critique | Muette sans historique ; au début d’un projet, une prédiction des changements la remplace.
+Dans le cas | Prédite à zéro entre la simulation et l’analyse orbitale [[cas-crible]].
+@endentry
+
+@entry module | `<module>/` | fixé
+Définition | Composant que le crible retient comme hexagone : il porte sa raison de changer, ses données et ses règles, sous son propre dossier.
+Critère | Est-il sorti du crible à la dernière question, orthogonal aux modules existants ?
+N’est pas | Un module au sens d’un langage, qui délimite des noms et leur visibilité ; ni un package : un module en compte plusieurs.
+Relations | Correspond à un bounded context ; contient une application, ses ports et ses adapters [[gabarit-arbre]].
+Source | Parnas (1972), le module comme décision cachée ; Evans (2003), le bounded context.
+Critique | Le mot est surchargé en informatique ; ici, il ne désigne que la dernière sortie du crible ; le `mod` de Rust se dit « module de langage ».
+Dans le cas | `simulation/` et `orbital-analysis/`.
+@endentry
+
+@entry bounded context | — | conservé
+Définition | Frontière à l’intérieur de laquelle un modèle et son vocabulaire gardent un sens unique.
+Critère | Chaque mot du modèle y a-t-il un seul sens ?
+N’est pas | Un subdomain : le subdomain découpe le problème, le bounded context découpe la solution.
+Relations | Un module correspond à un bounded context ; deux contextes peuvent partager un shared kernel.
+Source | Evans (2003).
+Critique | Il se trace par le langage plus que par la technique : deux vocabulaires en sont le meilleur indice.
+Dans le cas | « Énergie » désigne l’énergie totale du système dans la simulation, l’énergie orbitale spécifique d’un corps dans l’analyse : deux contextes.
+@endentry
+
+@entry subdomain | — | conservé
+Définition | Morceau du problème que traite un logiciel, classé selon sa valeur : core domain, supporting subdomain ou generic subdomain.
+Critère | Distingue-t-il le logiciel, et pourrait-on l’acquérir ailleurs ?
+N’est pas | Un module : plusieurs modules peuvent servir un même subdomain.
+Relations | Décide du soin accordé à une forme [[crible-subdomains]].
+Source | Evans (2003) ; Vernon (2013).
+Critique | Le classement dépend du but du logiciel ; il se révise quand le but change.
+Dans le cas | L’intégration du mouvement est le core domain ; l’algèbre vectorielle est un generic subdomain.
+@endentry
+
+@entry shared kernel | `shared-kernel/` | conservé
+Définition | Sous-ensemble d’un modèle que plusieurs bounded contexts partagent, et qu’ils ne modifient que d’un commun accord.
+Critère | Au moins deux modules en ont-ils besoin, sous le même sens ?
+N’est pas | Un subdomain : le shared kernel est une relation entre contextes. Ni un dossier d’utilitaires : il ne contient que des types du domaine.
+Relations | Seul package du dépôt que les ports peuvent lire, règle R1.
+Source | Evans (2003).
+Critique | Il grossit dès qu’on y range par commodité ; chaque ajout se justifie par deux modules au moins.
+Dans le cas | L’état d’un corps, l’instant, le système d’unités.
+@endentry
+
+@entry policy | — | conservé
+Définition | Règle interchangeable à l’intérieur d’un composant, offerte sous plusieurs réalisations derrière une même interface.
+Critère | Est-ce une variation de règle qui laisse intacte la raison de changer du composant ?
+N’est pas | Un module : une policy n’a ni données propres ni ports. Ni un driven port : sa réalisation fait elle-même le travail, qui est une règle du domaine ; elle peut en confier une part au dehors, par un driven port [[gabarit-autres-formes]].
+Relations | Vit à l’intérieur d’une application.
+Source | Evans (2003), *policy* ; Gamma, Helm, Johnson et Vlissides (1994), patron Strategy.
+Critique | Une policy qui accumule des données et des règles est un module qui s’ignore.
+Dans le cas | L’évaluation des forces, l’intégrateur.
+@endentry
+
+@entry bibliothèque technique | `technical-libraries/<library>/` | propre au document
+Définition | Composant sans règle du domaine et sans entrée ni sortie, dont un équivalent existe hors du dépôt, et que des applications utilisent.
+Critère | Pourrait-on le remplacer par un package externe sans toucher une règle du domaine ?
+N’est pas | Un adapter : elle ne parle à aucun acteur. Ni un shared kernel : elle ne porte aucun sens du domaine.
+Relations | Correspond au generic subdomain ou à l’infrastructure [[crible-subdomains]].
+Source | Propre au document ; proche de la couche d’infrastructure d’Evans (2003).
+Critique | La première question à lui poser : un package externe suffirait-il ?
+Dans le cas | `technical-libraries/vector-algebra/`.
+@endentry
+
+@entry invariant | — | conservé
+Définition | Proposition vraie dans tout état observable d’un composant.
+Critère | S’écrit-elle comme une formule, un type ou un test ?
+N’est pas | Une précondition : la précondition porte sur un appel, l’invariant sur tous les états.
+Relations | Champ de la fiche [[crible-fiche]] ; un type, un refus ou un test le tient [[gabarit-interieur]].
+Source | Meyer (1988), invariant de classe.
+Critique | Un invariant que ni un type, ni un refus, ni un test ne tient reste un souhait.
+Dans le cas | Avec la somme directe, la quantité de mouvement totale ne varie que par les erreurs d’arrondi.
+@endentry
+
+@page termes-pour-ranger | La nomenclature | Les termes pour ranger | Douze termes, de l’application à la dépendance
+
+@entry application | `<module>/application/` | conservé
+Définition | Intérieur d’un hexagone : le code qui ne connaît ses acteurs qu’à travers ses ports.
+Critère | Se compile-t-elle sans aucun adapter ?
+N’est pas | Un programme : elle ne démarre jamais seule ; un configurator ou un harnais de test la démarre.
+Relations | Réalise ses driving ports, règle R8, et appelle ses driven ports.
+Source | Cockburn (2005).
+Critique | Le patron se tait sur son organisation interne ; les couches qu’on y place viennent d’autres patrons [[gabarit-interieur]].
+Dans le cas | `simulation/application/`.
+@endentry
+
+@entry port | `driving-ports/`, `driven-ports/` | conservé
+Définition | Conversation à but entre une application et l’extérieur, que l’application définit comme une interface d’une ou plusieurs opérations.
+Critère | Son nom dit-il un but qui resterait vrai si la technologie changeait ?
+N’est pas | Un adapter : le port est l’interface, l’adapter une réalisation.
+Relations | Driving port ou driven port ; nommé `for-<gerund>-<object>`, règle R10.
+Source | Cockburn (2005) ; Cockburn et Garrido de Paz (2024) pour la convention de nom.
+Critique | Sa granularité est affaire de goût, et l’on peut aller jusqu’à un port par cas d’utilisation (Cockburn, 2005).
+Dans le cas | `for-running-simulations`, `for-storing-snapshots`.
+@endentry
+
+@entry driving port | `driving-ports/for-<driving-purpose>/` | conservé
+Définition | Port par lequel un acteur déclenche une interaction, et que l’application réalise.
+Critère | L’interaction commence-t-elle à l’extérieur ?
+N’est pas | Une interface publique quelconque : il porte un but, nommé par son préfixe `for-`.
+Relations | Appelé par un driving adapter, un connecteur ou un harnais de test.
+Source | Cockburn et Garrido de Paz (2024).
+Critique | Un même acteur qui veut deux choses peut tout de même n’avoir qu’un port : un port porte plusieurs opérations.
+Dans le cas | `simulation/driving-ports/for-running-simulations/`.
+@endentry
+
+@entry driven port | `driven-ports/for-<driven-purpose>/` | conservé
+Définition | Port par lequel l’application déclenche une interaction, et qu’un adapter réalise.
+Critère | L’interaction commence-t-elle à l’intérieur ?
+N’est pas | Une dépendance vers une technologie : l’application possède l’interface, l’adapter s’y conforme.
+Relations | Réalisé par un test double, un adapter de technologie ou un connecteur.
+Source | Cockburn et Garrido de Paz (2024).
+Critique | Un driven port qui reprend le vocabulaire d’une technologie trahit l’application qui l’a défini.
+Dans le cas | `simulation/driven-ports/for-storing-snapshots/`.
+@endentry
+
+@entry driving actor | hors dépôt | conservé
+Définition | Entité extérieure à une application qui déclenche une interaction avec elle.
+Critère | Commence-t-elle la conversation ?
+N’est pas | Un adapter : l’adapter traduit pour l’acteur, il n’est pas l’acteur.
+Relations | Passe par un driving adapter, ou appelle le port directement quand il parle le même langage.
+Source | Cockburn et Garrido de Paz (2024).
+Critique | Un test est un driving actor : c’est ce qui rend l’application testable sans technologie.
+Dans le cas | Une personne à la ligne de commande ; le harnais de test ; la simulation, pour l’analyse orbitale.
+@endentry
+
+@entry driven actor | hors dépôt | conservé
+Définition | Entité extérieure à une application avec laquelle l’application déclenche une interaction.
+Critère | Attend-elle que l’application commence ?
+N’est pas | Une bibliothèque technique : un acteur se trouve de l’autre côté d’un port.
+Relations | Atteint par un driven adapter ; remplacé en test par un test double.
+Source | Cockburn et Garrido de Paz (2024).
+Critique | Un autre module peut être un driven actor ; le connecteur en tient compte.
+Dans le cas | Un fichier de conditions initiales ; un fichier d’instantanés.
+@endentry
+
+@entry adapter | `driving-adapters/`, `driven-adapters/` | conservé
+Définition | Package qui traduit entre un port et une technologie : il appelle un driving port, ou réalise un driven port.
+Critère | Changerait-il si la technologie changeait ?
+N’est pas | Une bibliothèque technique : l’adapter parle à un acteur, la bibliothèque à personne.
+Relations | Un adapter, un port, règle R3 ; une technologie, un dossier qu’on supprime d’un coup.
+Source | Cockburn (2005).
+Critique | Deux adapters du même port peuvent coexister et concourir ; le configurator choisit.
+Dans le cas | `comma-separated-values/`, `hierarchical-data-format/`, `desktop-window/`.
+@endentry
+
+@entry connecteur | `driven-adapters/for-<driven-purpose>/<other-module>/` | propre au document
+Définition | Driven adapter dont le driven actor est un autre module : il réalise un driven port en appelant le driving port de cet autre module.
+Critère | Ce qu’il traduit est-il un autre module du dépôt ?
+N’est pas | Une dépendance entre applications : le connecteur ne voit que deux ports, jamais l’intérieur d’un module.
+Relations | Règle R4 [[gabarit-connecteur]] ; décision D6 [[decisions-interaction]].
+Source | Le terme vient de Shaw et Garlan (1996), pour qui un connecteur porte l’interaction entre deux composants ; Mehta, Medvidovic et Phadke (2000) en classent les sortes, dont l’adaptation. Sa place dans le gabarit est propre au document. Quand il traduit un modèle dans un autre, il tient le rôle de l’anticorruption layer d’Evans (2003).
+Critique | Quand les deux ports coïncident exactement, le connecteur est trivial ; on peut alors s’en passer, au prix d’un port partagé.
+Dans le cas | `simulation/driven-adapters/for-publishing-frames/orbital-analysis/`.
+@endentry
+
+@entry configurator | `configurators/<configuration>/` | conservé
+Définition | Package exécutable qui choisit un adapter par port, branche les adapters sur les applications et démarre l’ensemble.
+Critère | Est-il un package dont aucun autre ne dépend, et qui démarre l’ensemble ?
+N’est pas | Un driving adapter : il peut lui céder la boucle principale, mais il ne traduit rien.
+Relations | Hors tests, seul package qui voit l’intérieur des modules, conséquence C1 [[gabarit-regles]].
+Source | Cockburn et Garrido de Paz (2024) ; proche de la *composition root* de Seemann (2011).
+Critique | Chaque configuration nommée est une combinaison d’adapters ; leur nombre croît vite.
+Dans le cas | `configurators/headless/`, `configurators/desktop/`.
+@endentry
+
+@entry test double | `driven-adapters/for-<driven-purpose>/test-double/` | restreint
+Définition | Réalisation d’un driven port qui remplace un driven actor pendant un test.
+Critère | Sert-il seulement aux tests ?
+N’est pas | Un adapter de production : il ne parle à aucune technologie.
+Relations | Exigé pour chaque driven port, règle R9.
+Source | Meszaros (2007), restreint ici aux driven ports. Deux des quatre test doubles de l’étude de cas sont un *fake*, la table en mémoire, et un *spy*, l’enregistreur.
+Critique | Un test double trop savant finit par contenir une règle du domaine ; il doit rester bête.
+Dans le cas | Une table en mémoire pour les instantanés ; un enregistreur pour les images.
+@endentry
+
+@entry harnais de test | `application/tests/for-<driving-purpose>/` | conservé
+Définition | Environnement de test d’un driving port : il branche des test doubles sur les driven ports, appelle le driving port et compare les réponses aux réponses attendues.
+Critère | Appelle-t-il un driving port, avec des test doubles sur les driven ports ?
+N’est pas | Une suite de tests : la suite est l’ensemble des scénarios que le harnais exécute. Ni un test d’adapter : il éprouve l’application, pas une technologie.
+Relations | Chaque driving port a le sien, règle R9 ; il tient le rôle d’un driving actor automatisé.
+Source | Comité français des tests logiciels (2018), pour le terme : l’environnement qui regroupe les bouchons et les pilotes nécessaires à un test, en anglais *test harness*. Cockburn (2005), pour le test comme acteur.
+Critique | Il est son propre configurator ; il ne passe par aucun driving adapter.
+Dans le cas | Les harnais des deux driving ports, qui exécutent les scénarios 1 à 8 [[cas-tests]].
+@endentry
+
+@entry dépendance | — | fixé
+Définition | Relation orientée entre deux packages : $x \to y$ quand le manifeste de $x$ déclare $y$.
+Critère | $y$ figure-t-il dans le manifeste de $x$ ?
+N’est pas | Un appel à l’exécution : un connecteur appelle un autre module sans que ce module dépende de lui.
+Relations | Les règles R0 à R7 portent sur elle [[gabarit-regles]].
+Source | Usage des gestionnaires de packages ; Martin (2003), principe des dépendances acycliques.
+Critique | Les dépendances de test forment une relation à part, notée $x \to_{\text{test}} y$ ; Cargo les nomme `dev-dependencies`.
+Dans le cas | `simulation-application` $\to$ `shared-kernel`.
+@endentry

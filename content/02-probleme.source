@@ -1,0 +1,100 @@
+@chapter Le problème | Ce que la méthode doit résoudre, pourquoi aucune solution n’est universelle, et ce que soixante ans de travaux en disent.
+
+@page probleme | Le problème | Le problème, posé | Répartir des composants en modules sous des critères qui se contredisent : une partition NP-difficile, des décisions couplées, aucun critère unique
+
+**Énoncé.** On dispose d’un ensemble $\mathcal{C}$ de composants et de deux relations entre eux : l’usage, qui dessine un graphe orienté, et le changement commun, qui donne un poids $c(X, Y)$ à chaque paire [[crible-couplage]]. On cherche une répartition de $\mathcal{C}$ en modules, et pour chaque module une frontière, telles que chaque module puisse changer sans entraîner les autres. Quatre critères jugent une répartition ; aucun ne suffit seul.
+
+@cols 0.27 0.48 0.25
+| Critère | Ce qu’il demande | Source |
+| Décisions cachées | Chaque module cache une décision de conception susceptible de changer. | Parnas, 1972 |
+| Cohésion forte, couplage faible | Ce qui change ensemble vit ensemble ; ce qui est séparé se connaît peu. | Stevens, Myers et Constantine, 1974 |
+| Un langage par modèle | À l’intérieur d’une frontière, chaque mot a un seul sens. | Evans, 2003 |
+| Dépendances sans cycle | Les packages se rangent par niveaux ; aucun ne dépend de lui-même par un détour. | Lakos, 1996 ; Martin, 2003 |
+
+**Pourquoi ces critères se contredisent.** Trois tensions ; l’étude de cas rencontre les deux premières. Partager un type entre deux modules supprime des traductions, et les fait changer ensemble [[cas-lecons]]. Séparer deux composants isole leurs décisions, et coûte des ports, des adapters et un connecteur : le compte des packages croît avec chaque frontière [[gabarit-choix]]. Interdire les cycles simplifie tout le reste, et force à fusionner deux modules qui se consultent l’un l’autre, ou à en extraire un troisième [[gabarit-connecteur]].
+
+**Trois propriétés du problème.**
+
+1. **Sa formalisation est NP-difficile.** Répartir les sommets d’un graphe en parts de taille bornée en coupant le moins d’arêtes possible est un problème NP-complet dans sa version de décision (Garey et Johnson, 1979) ; maximiser la modularité d’une répartition l’est également (Brandes et coauteurs, 2008). On ne connaît donc aucun algorithme qui donne la meilleure répartition en temps polynomial, et les outils de regroupement automatique procèdent par recherche approchée (Mancoridis et coauteurs, 1998).
+2. **Ses décisions sont couplées.** Une frontière fixe ce qui doit traverser un port ; ce qui traverse un port fixe ce qui doit être partagé ; ce qui est partagé pèse en retour sur les frontières. Alexander (1964) décrit déjà la conception comme un ensemble d’exigences qui interagissent, à découper en sous-ensembles peu liés. La carte des décisions rend ces liens explicites [[decisions-carte]].
+3. **Ses critères ne se réduisent pas à un seul.** Rittel et Webber (1973) nomment *wicked problems* les problèmes de planification sans formulation définitive, sans règle d’arrêt, et dont les solutions sont bonnes ou mauvaises plutôt que vraies ou fausses ; le découpage d’un logiciel en a les traits. Brooks (1987) fait un constat voisin pour le logiciel : la difficulté essentielle est dans la conception, et aucune technique ne la supprime à elle seule.
+
+**Ce que la méthode en tire.** Trois conduites.
+
+- **Construire sans chercher l’optimum.** Le crible et les choix par défaut donnent une répartition acceptable, non la meilleure. Simon (1956) nomme *satisficing* cette conduite ; elle convient à un système presque décomposable, où les interactions à l’intérieur des sous-systèmes dominent les interactions entre eux (Simon, 1962).
+- **Vérifier ce qui se vérifie vite.** Trouver une bonne répartition est difficile ; contrôler une répartition donnée est facile. L’absence de cycle se décide par un tri topologique (Kahn, 1962), en temps linéaire, et huit des onze règles se lisent sur le graphe des dépendances [[gabarit-verifier]].
+- **Réviser sur mesure.** Le couplage de changement signale après coup une frontière mal placée ; elle se déplace alors par fusion ou par scission, décision D12 [[decisions-preuve]].
+
+@page architecture-reference | Le problème | Pourquoi une architecture de référence | Ni solution universelle, ni cas par cas : un choix par défaut pour chaque décision, ses conditions de validité, ce qui le réfute
+
+**Ni solution universelle, ni cas par cas.** Brooks (1987) nomme *silver bullet* la technique qui supprimerait à elle seule la difficulté du logiciel, et soutient qu’aucune n’est en vue. À l’opposé, décider chaque cas sans cadre fabrique des architectures par habitude. Entre les deux, ce document propose une **architecture de référence** : un ensemble de décisions, chacune munie d’un choix par défaut, des cas où un autre choix l’emporte, et de ce qui la réfute. Le terme est celui de Bass, Clements et Kazman (2003), pour qui une architecture de référence projette un modèle de référence sur des éléments logiciels ; sa mise en décisions est propre au document. Une architecture de référence ne supprime pas les arbitrages : elle les rend explicites, ordonnés et révisables.
+
+**Ce qui rend un choix par défaut légitime.** Quatre conditions, que chaque fiche de décision remplit [[decisions-carte]].
+
+@cols 0.24 0.4 0.36
+| Condition | Ce qu’elle exige | Tradition qui la fonde |
+| Le problème est nommé | Une décision répond à une question posée, non à une habitude. | Kunz et Rittel, 1970 : questions, positions, arguments |
+| Les options sont comparées | Le choix se fait entre des options, sur des critères dits. | MacLean, Young, Bellotti et Moran, 1991 : questions, options, critères |
+| Les conséquences sont écrites | Chaque choix porte ce qu’il coûte et ce qu’il crée ailleurs. | Nygard, 2011 ; Tyree et Akerman, 2005 ; Jansen et Bosch, 2005 |
+| Le choix est réfutable | Un fait observable le ferait abandonner. | Popper, 1959 ; Kazman, Klein et Clements, 2000, pour les points de compromis |
+
+**Le lien avec les normes.** La norme ISO/IEC/IEEE 42010:2022 demande qu’une description d’architecture consigne les décisions et leur justification : les fiches de décision le font. La norme ISO/IEC 25010:2023 nomme la qualité visée, la maintenabilité, et la détaille en cinq sous-caractéristiques ; le tableau dit ce qui sert chacune ici.
+
+@cols 0.28 0.72
+| Sous-caractéristique | Ce qui la sert dans ce document |
+| Modularité | Le crible, l’orthogonalité, les règles R1 à R7. |
+| Réutilisabilité | Les ports, qui laissent remplacer un adapter ; les bibliothèques techniques. |
+| Analysabilité | La nomenclature ; des noms dérivés des chemins, règle R10. |
+| Modifiabilité | Des raisons de changer distinctes ; le connecteur, seul point de contact entre deux modules. |
+| Testabilité | Un harnais de test par driving port, un test double par driven port, règle R9. |
+
+@page etat-art | Le problème | L’état de l’art : la lignée | De 1962 à 2025 : ce que chaque travail apporte, et ce que le document en garde
+
+Le monolithe modulaire n’est pas une idée neuve : il assemble soixante ans de travaux sur le découpage. Le tableau suit leur ordre ; la dernière colonne dit ce que le document en garde.
+
+@cols 0.08 0.24 0.38 0.3
+| Année | Travail | Apport | Ce que le document en garde |
+| 1962 | Simon, 1962 | Les systèmes complexes qui ont eu le temps d’évoluer sont hiérarchiques, et souvent presque décomposables. | Le but : des modules dont l’intérieur bouge plus que les liens. |
+| 1964 | Alexander, 1964 | La conception comme ensemble d’exigences en interaction, à découper en sous-ensembles peu liés. | L’idée d’une carte des décisions. |
+| 1966 | Bernstein, 1966 | Les conditions pour que deux traitements n’interfèrent pas. | Les écritures disjointes [[crible-orthogonalite]]. |
+| 1968 | Conway, 1968 | Un système reproduit la structure de communication de ceux qui le conçoivent. | Un cas de bascule de la décision D1. |
+| 1972 | Parnas, 1972 | Découper selon les décisions susceptibles de changer, et les cacher. | La raison de changer ; le module. |
+| 1974 | Stevens, Myers et Constantine, 1974 | Le couplage et la cohésion comme mesures d’un découpage. | Le vocabulaire du couplage. |
+| 1981 | Steward, 1981 | Lire dans une matrice les dépendances entre les tâches d’une conception. | La carte des décisions en matrice. |
+| 1987 | Brooks, 1987 | Aucune technique ne supprime à elle seule la difficulté essentielle. | L’architecture de référence, plutôt que la solution universelle. |
+| 1994 | Gamma, Helm, Johnson et Vlissides, 1994 | Les patrons Adapter et Strategy ; programmer contre une interface. | L’adapter ; la policy. |
+| 1996 | Lakos, 1996 | Des dépendances physiques sans cycle, rangées par niveaux. | Le rang, conséquence C2. |
+| 1996 | Shaw et Garlan, 1996 | L’architecture comme composants et connecteurs. | Le connecteur. |
+| 1998 | Gall, Hajek et Jazayeri, 1998 | Le couplage se lit dans l’historique des versions. | Le couplage de changement. |
+| 1999 | Hunt et Thomas, 1999 | L’orthogonalité comme qualité d’une conception. | Le terme d’orthogonalité. |
+| 2000 | Baldwin et Clark, 2000 | La modularité donne des options ; elle se conçoit par des règles posées d’avance. | Des règles avant le code. |
+| 2003 | Evans, 2003 | Bounded context, shared kernel, anticorruption layer. | Le module comme bounded context ; le shared kernel ; la policy. |
+| 2005 | Cockburn, 2005 | Ports & Adapters. | Le premier patron du gabarit. |
+| 2007 | Meszaros, 2007 | Les test doubles et leurs variétés. | La règle R9. |
+| 2011 | Nygard, 2011 ; Seemann, 2011 | La décision d’architecture consignée ; la *composition root*. | La fiche de décision ; le configurator. |
+| 2015 | Fowler, 2015 | Commencer par un monolithe ; n’extraire un service que sur besoin. | Le choix par défaut de D1. |
+| 2017 | Ford, Parsons et Kua, 2017 | Des contrôles automatiques qui gardent une propriété d’architecture, exécutés en continu : *architectural fitness functions*. | Le test d’architecture. |
+| 2021 | Mendonça, Box, Manolache et Ryan, 2021 | Un retour documenté des microservices au monolithe. | Un fait à l’appui de D1. |
+| 2023 | Ghemawat et coauteurs, 2023 | Écrire un monolithe modulaire, et laisser un outil le répartir au déploiement. | Une option de D1, et son sort [[etat-pratique]]. |
+| 2024 | Su et Li, 2024 ; Cockburn et Garrido de Paz, 2024 ; Tornhill, 2024 | Une première revue du monolithe modulaire ; le patron précisé par son auteur ; *change coupling*. | Une définition, un vocabulaire, une mesure. |
+| 2025 | Richards et Ford, 2025 ; Al-Qora’n et Al-Said Ahmad, 2025 | Le monolithe modulaire entre au catalogue des styles ; une première revue systématique. | L’état de la pratique [[etat-pratique]]. |
+
+@page etat-pratique | Le problème | L’état de la pratique en 2026 | Le monolithe modulaire devient un point de départ reconnu ; ses frontières se gardent par outil ; sa définition reste disputée
+
+Quatre constats, chacun avec sa source et sa limite.
+
+@cols 0.36 0.32 0.32
+| Constat | Source | Limite |
+| Le monolithe modulaire est reconnu comme un style à lui seul : une seule unité de déploiement, découpée par domaine. | Richards et Ford, 2025, qui lui consacrent un chapitre nouveau ; Su et Li, 2024 | Un manuel et une revue de littérature grise : des avis de praticiens, peu de mesures. |
+| Il sert de point de départ, et d’étape avant une extraction éventuelle en services. | Fowler, 2015 ; Su et Li, 2024 | Une extraction réussie suppose des frontières déjà justes. |
+| Les frontières se gardent par des contrôles exécutés à chaque intégration, non par la seule discipline. | Ford, Parsons et Kua, 2017 ; Spring Modulith, 2025, dont la vérification porte sur trois règles : aucun cycle entre modules ; accès par les seules interfaces exposées ; en option, seules les dépendances explicitement autorisées | Un outillage inégal selon les langages ; pour Rust, aucun cadre équivalent : les packages et un test sur le graphe en tiennent lieu, avec des outils qui lisent le graphe des packages ou celui des modules de langage (cargo-deny, 2026 ; cargo-modules, 2026 ; cargo-pup, 2025) [[gabarit-verifier]] [[gabarit-ajuster]]. |
+| La recherche manque d’une définition commune, d’un vocabulaire stable et de mesures comparatives. | Al-Qora’n et Al-Said Ahmad, 2025 : quinze études retenues sur 369 notices | Une revue limitée aux environnements en nuage. |
+
+**Une trajectoire instructive.** Ghemawat et coauteurs (2023) proposent d’écrire un monolithe modulaire et de laisser un outil le répartir en services au déploiement ; cet outil se nomme Service Weaver. Son dépôt annonce un passage en maintenance le 5 décembre 2024, puis un archivage le 6 juin 2025 : l’adoption a buté sur la réécriture demandée aux applications existantes (Service Weaver, 2024). Ce document en tire une leçon, qui est une interprétation : la frontière entre modules se conçoit dans le code, et l’outil de déploiement ne la fournit pas.
+
+**Pour Rust et Cargo.** Trois faits pèsent sur le gabarit.
+
+- Cargo refuse les cycles entre packages (Cargo, 2026) : la conséquence C2 est partiellement gardée par l’outil ; il reste à garder le sens des flèches [[gabarit-verifier]].
+- Dire qu’une dépendance est publique, c’est-à-dire que ses types paraissent dans l’interface du package qui la déclare, n’est pas encore stabilisé : proposée en 2017 puis reprise en 2023 (Rust RFC 3516), la distinction figure aux objectifs du projet pour 2026 et attend un contributeur (Rust Project Goals, 2026). Un port qui montre un type du shared kernel ne peut donc pas encore le déclarer.
+- Pour ranger les packages d’un dépôt, Kladov (2021) conseille une arborescence plate, celle du dépôt de rust-analyzer qu’il prend en exemple. Le gabarit en choisit une autre, emboîtée par module ; la décision D13 dit quand préférer la première [[decisions-preuve]].
+

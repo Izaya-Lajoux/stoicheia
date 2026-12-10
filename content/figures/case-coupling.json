@@ -1,0 +1,14 @@
+{
+  "section": "cas-crible",
+  "reference": "Intégration",
+  "colonnes": [
+    "Analyse",
+    "Diagnostics"
+  ],
+  "oui": "oui",
+  "libelle": "{reference} et {colonne}",
+  "seuil": "seuil $s = 0{,}3$",
+  "sous_le_seuil": "orthogonaux",
+  "au_dessus": "non orthogonaux : on les fusionne",
+  "valeur_du_seuil": 0.3
+}

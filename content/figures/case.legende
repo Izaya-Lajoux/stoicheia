@@ -1,0 +1,1 @@
+Le cas instancié. Deux modules, six ports, onze adapters dont un connecteur ; les flèches sont des dépendances. Le connecteur réalise le port des images de la simulation en appelant le driving port de l’analyse orbitale.

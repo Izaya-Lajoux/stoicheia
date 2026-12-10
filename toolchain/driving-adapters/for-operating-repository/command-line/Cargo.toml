@@ -1,0 +1,13 @@
+[package]
+name = "toolchain-driving-adapter-for-operating-repository-command-line"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+
+[dependencies]
+clap.workspace = true
+toolchain-driving-port-for-operating-repository.workspace = true
+
+[lints]
+workspace = true

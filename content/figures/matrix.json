@@ -1,0 +1,165 @@
+{
+  "coin": "La ligne dépend de la colonne",
+  "colonnes": [
+    {
+      "nom": "configurator",
+      "rang": 4
+    },
+    {
+      "nom": "application",
+      "rang": 3
+    },
+    {
+      "nom": "adapter",
+      "rang": 2
+    },
+    {
+      "nom": "port du module",
+      "rang": 1
+    },
+    {
+      "nom": "driving port d’un autre module",
+      "rang": 1
+    },
+    {
+      "nom": "shared kernel",
+      "rang": 0
+    },
+    {
+      "nom": "bibliothèque",
+      "rang": 0
+    }
+  ],
+  "colonne_externe": "package externe",
+  "lignes": [
+    {
+      "nom": "configurator",
+      "rang": 4,
+      "cases": [
+        "·",
+        "●",
+        "●",
+        "●",
+        "●",
+        "●",
+        "●"
+      ],
+      "externe": "liste"
+    },
+    {
+      "nom": "application",
+      "rang": 3,
+      "cases": [
+        "·",
+        "·",
+        "○ test",
+        "●",
+        "·",
+        "●",
+        "●"
+      ],
+      "externe": "liste"
+    },
+    {
+      "nom": "driving adapter",
+      "rang": 2,
+      "cases": [
+        "·",
+        "·",
+        "·",
+        "●",
+        "·",
+        "●",
+        "·"
+      ],
+      "externe": "liste"
+    },
+    {
+      "nom": "driven adapter",
+      "rang": 2,
+      "cases": [
+        "·",
+        "·",
+        "·",
+        "●",
+        "·",
+        "●",
+        "·"
+      ],
+      "externe": "liste"
+    },
+    {
+      "nom": "connecteur",
+      "rang": 2,
+      "cases": [
+        "·",
+        "·",
+        "·",
+        "●",
+        "●",
+        "●",
+        "·"
+      ],
+      "externe": "aucun"
+    },
+    {
+      "nom": "port",
+      "rang": 1,
+      "cases": [
+        "·",
+        "·",
+        "·",
+        "·",
+        "·",
+        "●",
+        "·"
+      ],
+      "externe": "aucun"
+    },
+    {
+      "nom": "shared kernel",
+      "rang": 0,
+      "cases": [
+        "·",
+        "·",
+        "·",
+        "·",
+        "·",
+        "·",
+        "·"
+      ],
+      "externe": "aucun"
+    },
+    {
+      "nom": "bibliothèque technique",
+      "rang": 0,
+      "cases": [
+        "·",
+        "·",
+        "·",
+        "·",
+        "·",
+        "·",
+        "● sans cycle"
+      ],
+      "externe": "liste"
+    }
+  ],
+  "signes": [
+    [
+      "●",
+      "permis"
+    ],
+    [
+      "○",
+      "permis en test seulement"
+    ],
+    [
+      "·",
+      "interdit"
+    ]
+  ],
+  "zone_grise": "rang de la colonne au moins égal à celui de la ligne",
+  "rangs": "0 shared kernel et bibliothèques techniques, 1 ports, 2 adapters, 3 applications, 4 configurators",
+  "constat": "Aucun point dans la zone grise, sauf entre bibliothèques, où R7 interdit le cycle."
+}

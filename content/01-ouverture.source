@@ -1,0 +1,136 @@
+@chapter Ouverture | La réponse d’abord, en une page ; puis ce qui sert à lire le reste : le statut et les conventions, la carte du document, l’aide-mémoire.
+
+@fulltree
+<system>/  # le dépôt : un workspace de packages
+  <module>/  # un hexagone par module retenu par le crible
+    application/  # package : l’intérieur, organisation libre
+      tests/
+        for-<driving-purpose>/  # harnais de test de ce driving port
+    driving-ports/  # ce que le module fournit
+      for-<driving-purpose>/  # package : interface et types qui la traversent
+    driven-ports/  # ce que le module requiert
+      for-<driven-purpose>/  # package : interface et types qui la traversent
+    driving-adapters/
+      for-<driving-purpose>/
+        <technology>/  # package : une technologie qui appelle ce port
+    driven-adapters/
+      for-<driven-purpose>/
+        test-double/  # package : réalisation de test, sans technologie
+        <technology>/  # package : une technologie qui réalise ce port
+        <other-module>/  # package : connecteur vers un autre module
+  shared-kernel/  # package : types partagés par accord
+  technical-libraries/
+    <library>/  # package : sans règle du domaine
+  configurators/
+    <configuration>/  # package : choisit, branche, démarre
+@endfulltree
+
+@page reponse | Ouverture | La réponse en une page | Une architecture de référence en treize décisions ; trois objets pour la tenir : classer, ranger, vérifier
+
+Ce document répond à une question de conception : **quelle forme donner à chaque morceau d’un logiciel, et où le ranger, pour que chacun puisse changer sans entraîner les autres ?** La question n’a pas de solution unique : sa formalisation, le découpage en modules, est NP-difficile, et ses décisions se tiennent les unes les autres [[probleme]]. Le document y répond donc par une **architecture de référence** pour le monolithe modulaire : pour chaque décision, un choix par défaut, les cas où un autre choix l’emporte, et les problèmes que ce choix crée ailleurs [[reference]]. Trois objets la mettent en œuvre, le crible, le gabarit et les règles ; une étude de cas l’éprouve.
+
+@figure pipeline
+@endfigure
+
+@cols 0.16 0.44 0.32 0.08
+| Objet | Ce qu’il fait | Ce qu’il produit | Section |
+| L’architecture de référence | Pose treize décisions, chacune avec son choix par défaut, ses cas de bascule et les problèmes qu’elle crée. | Une carte des décisions et de leurs liens. | [[reference]] |
+| La nomenclature | Fixe chaque terme : son écriture, sa langue, sa source, les termes déconseillés. | Un terme par notion, le même dans le texte et dans l’arbre. | [[nomenclature-methode]] |
+| Le crible | Classe un composant par cinq questions ordonnées, puis éprouve celui qui atteint la dernière sortie par quatre conditions d’orthogonalité et une mesure de couplage. | Une forme parmi six : adapter, configurator, bibliothèque technique, shared kernel, policy, module. | [[crible-regle]] |
+| Le gabarit hexagonal | Range chaque forme dans un arbre de packages paramétré, sans aucun mot du domaine. | Un chemin, un nom de package, une place dans le gabarit. | [[gabarit-arbre]] |
+| Les onze règles | Disent quel package peut dépendre de quel autre, qui réalise quoi, quel test et quel usage réel chaque port reçoit, et comment chaque package se nomme. | Un graphe de dépendances sans cycle, vérifiable par outil, à trois jugements déclarés près. | [[gabarit-regles]] |
+| L’étude de cas | Applique le tout à une simulation gravitationnelle à N corps. | Deux modules, vingt-trois packages, une suite de tests chiffrée. | [[cas-probleme]] |
+| L’audit | Éprouve le document lui-même : une grille de critères, elle-même auditée ; la façon de lire chaque ligne contre elle ; les contrôles par outil et leurs mesures. | Ce qui est vérifié, et ce qui reste ouvert. | [[audit-grille]] |
+
+@box Trois patrons, et une forme propre au document
+Le gabarit assemble trois patrons publiés. Ports & Adapters (Cockburn, 2005 ; Cockburn et Garrido de Paz, 2024) range le code en quatre groupes : l’application, ses ports, ses adapters et le configurator qui les assemble. Domain-Driven Design (Evans, 2003) donne le shared kernel et la policy. Une forme est propre au document : la bibliothèque technique. Chacune porte sa source, sa place et son effet sur les règles [[gabarit-autres-formes]] ; sans ces trois formes reste le gabarit réduit au patron, qui est valide [[gabarit-regles]].
+@end
+
+**Ce que le document ne fait pas.** Il ne promet pas de solution universelle : il donne des choix par défaut, leurs conditions de validité et ce qui les réfute. Il ne prescrit pas l’organisation interne d’une application : le patron se tait sur ce point, et les couches qu’on y met souvent viennent d’autres patrons ; il dit ce qu’on peut y ranger, à quel prix, et ce qu’il recommande alors [[gabarit-interieur]]. Il ne choisit pas de technologie : chaque technologie nommée dans l’étude de cas est un exemple, remplaçable dossier par dossier.
+
+@page lire | Ouverture | Statut et conventions | Ce qui oblige et ce qui informe ; cinq mots d’exigence, quatre sortes d’énoncés, les signes
+
+**Statut.** La nomenclature, le crible, le gabarit et ses règles obligent qui se dit conforme [[nomenclature-methode]] [[crible-regle]] [[gabarit-regles]]. Les décisions recommandent : chaque choix par défaut vaut recommandation [[reference]]. L’intérieur d’une application, les données et le temps recommandent aussi, sans rien ajouter aux règles [[gabarit-interieur]] [[gabarit-donnees]]. Le problème, l’étude de cas et l’audit informent.
+
+**Mots d’exigence.** Les mots DOIT, NE DOIT PAS, DEVRAIT, NE DEVRAIT PAS et PEUT s’interprètent comme le décrit BCP 14 (RFC 2119 ; RFC 8174) quand ils sont écrits en capitales, et seulement alors. Le tableau donne leur correspondance avec les mots anglais de BCP 14 et avec les tournures françaises que fixent les directives de rédaction des normes (ISO/IEC Directives, Part 2).
+
+@cols 0.2 0.4 0.17 0.23
+| Mot | Sens | BCP 14 | Tournure des normes |
+| DOIT | Exigence : aucun écart n’est permis. | MUST | « doit » |
+| NE DOIT PAS | Interdiction. | MUST NOT | « ne doit pas » |
+| DEVRAIT | Recommandation : s’en écarter demande une raison pesée, que ce document veut écrite. | SHOULD | « il convient de » |
+| NE DEVRAIT PAS | Pratique déconseillée, sous la même condition. | SHOULD NOT | « il convient de ne pas » |
+| PEUT | Permission. | MAY | « peut » |
+
+Le verbe pouvoir dit aussi la possibilité ; pour elle, le texte écrit « il est possible de », jamais PEUT.
+
+**Sortes d’énoncés.** Quatre sortes d’énoncés portent un identifiant ; chacune se met en défaut à sa façon.
+
+@cols 0.15 0.2 0.3 0.35
+| Sorte | Identifiant | Ce qu’elle est | Ce qui la met en défaut |
+| Définition | Une entrée de la nomenclature | Fixe le sens d’un terme. | Un emploi du terme hors de ce sens. |
+| Règle | R0 à R10 | Exigence sur un dépôt, décidable. | Rien : une règle s’observe ou se viole ; c’est la décision qui la fonde qui se réfute. |
+| Conséquence | C1 à C4 | Proposition démontrée à partir des règles. | Une faute dans la démonstration. |
+| Décision | D1 à D13 | Choix par défaut entre des options. | Le fait décrit à sa rubrique « Réfutation ». |
+
+**Preuve des sources.** Chaque référence porte la mention « relue » ou « non relue ». Relue : la page, la notice ou la norme a été rouverte ; la mention dit alors ce qui a été lu, et ce qui ne l’a pas été. Non relue : l’œuvre est citée d’après son contenu établi, sans que le passage ait été rouvert. Les références sont rangées en deux listes, les normes suivies et les travaux cités, à la manière du guide de style des RFC (RFC 7322) [[normes]] [[sources]].
+
+@cols 0.3 0.7
+| Signe | Sens |
+| § 5.4 | Une section, désignée par son numéro de chapitre et son numéro d’ordre. |
+| `<module>` | Un paramètre du gabarit, entre chevrons ; son écriture est définie [[gabarit-arbre]]. |
+| `for-<gerund>-<object>` | Le nom d’un port : le but de la conversation qu’il porte. |
+| le patron | Employé seul : Ports & Adapters. Les deux autres patrons du gabarit se disent par leur nom : shared kernel, policy. |
+| $x \to y$ | Le package $x$ dépend du package $y$ : son manifeste le déclare [[termes-pour-ranger]]. |
+| R0 à R10, C1 à C4, D1 à D13 | Les onze règles, leurs quatre conséquences, les treize décisions : des identifiants, pas des abréviations. |
+| conservé, restreint, fixé, propre au document | Le rapport d’un terme de la nomenclature à sa source [[nomenclature-methode]]. |
+| Mots en capitales | Une liste fermée : les cinq mots d’exigence et leurs équivalents anglais ; les identifiants de documents normatifs, qui commencent par RFC, BCP, ISO, IEC ou IEEE ; la classe de complexité NP. Le document n’emploie aucune autre abréviation ni aucun autre sigle, hors des titres cités, recopiés tels quels. |
+
+**Langue.** Le texte est en français. Trois règles, appliquées dans l’ordre, fixent la langue d’un terme : un mot-clé d’outil s’écrit comme dans l’outil ; un terme d’un patron publié s’écrit comme dans sa source, en anglais ; tout autre terme est français [[nomenclature-methode]]. Les noms de dossiers et de packages sont en anglais, en toutes lettres. Le document ne contient pas de code : seulement des arbres, des tableaux et des formules.
+
+**Six parcours.** Pour décider d’une architecture : l’architecture de référence [[reference]], puis la carte des décisions [[decisions-carte]]. Pour classer un composant : le crible [[crible-regle]], puis sa fiche [[crible-fiche]]. Pour monter un dépôt : l’arbre [[gabarit-arbre]], les règles [[gabarit-regles]], l’ajustement du gabarit [[gabarit-ajuster]], l’intérieur d’une application [[gabarit-interieur]], les données et le temps [[gabarit-donnees]], puis l’aide-mémoire [[aide]]. Pour comprendre par l’exemple : l’étude de cas, du problème [[cas-probleme]] à la suite de tests [[cas-tests]]. Pour contester un terme : la table des termes [[table-des-termes]], puis les termes discutés [[termes-discutes]]. Pour éprouver le document lui-même : la grille [[audit-grille]], la façon de l’appliquer [[audit-methode]], puis ce qui est vérifié [[audit-controles]] et ce qui reste ouvert [[audit-limites]].
+
+@page sommaire | Ouverture | Carte du document | Chaque section répond à une question ; les numéros sont cliquables
+
+@toc
+
+@page aide | Ouverture | Aide-mémoire | Le gabarit, le crible, les règles et les décisions, à garder sous la main
+
+@tree[le gabarit] /**
+
+**Les noms.** Un port : `for-<gerund>-<object>`. Un package : son chemin, segments joints par des tirets, sans `<system>`, familles au singulier. Exemple : `<module>/driven-ports/for-<driven-purpose>/` donne `<module>-driven-port-for-<driven-purpose>` [[gabarit-arbre]].
+
+**Le crible.** Cinq questions, dans l’ordre ; la première réponse positive décide [[crible-regle]].
+
+1. Change avec une technologie ? **Adapter.**
+2. Assemble pour livrer ? **Configurator.**
+3. Aucune règle du domaine, un équivalent hors du dépôt ? **Bibliothèque technique.**
+4. Petit modèle partagé par accord ? **Shared kernel.**
+5. Variation de règle d’un composant ? **Policy.**
+6. Sinon : **module**, si orthogonal ; sinon, fusion.
+
+**L’orthogonalité.** Raisons de changer distinctes · écritures disjointes, $O(X) \cap O(Y) = \varnothing$ · tests séparés · changements internes isolés. Réfutée si $c(X,Y) = \frac{\lvert V(X) \cap V(Y)\rvert}{\lvert V(X) \cup V(Y)\rvert} > s$, avec $s = 0{,}3$ pour commencer [[crible-orthogonalite]] [[crible-couplage]].
+
+**Les subdomains.** Core domain : module soigné. Supporting subdomain : module léger, ou policy d’un module du core domain. Generic subdomain : bibliothèque technique ou package externe. Aucun, infrastructure : bibliothèque technique ou adapter [[crible-subdomains]].
+
+**Les onze règles.** En une ligne chacune ; l’énoncé qui oblige est celui de la section des règles [[gabarit-regles]].
+
+- **R0** Packages externes en liste fermée ; aucun pour un port.
+- **R1** Un port ne dépend que du shared kernel.
+- **R2** L’application ne dépend que de ses ports, du shared kernel et des bibliothèques techniques ; en test, en plus, de ses test doubles.
+- **R3** Un adapter, un port, plus le shared kernel.
+- **R4** Un connecteur dépend en plus d’un driving port d’un autre module, et d’aucun package externe.
+- **R5** Rien ne dépend d’un configurator.
+- **R6** Le shared kernel ne dépend de rien et ne contient que des types.
+- **R7** Une bibliothèque technique ne dépend que de bibliothèques techniques, sans cycle.
+- **R8** L’application réalise ses driving ports ; les driven adapters réalisent les driven ports ; les driving adapters appellent les driving ports.
+- **R9** Par port : un test et au moins un usage réel.
+- **R10** Chaque package a sa place dans le gabarit ; son nom se dérive de son chemin.
+
+**Conséquences.** C1 : hors tests, seul un configurator voit l’intérieur. C2 : rangs $0$ shared kernel et bibliothèques, $1$ ports, $2$ adapters, $3$ applications, $4$ configurators ; chaque dépendance descend, sauf entre bibliothèques, où R7 interdit le cycle : aucun cycle. C3 : sans shared kernel, sans bibliothèque technique et sans policy, le gabarit se réduit au patron, plus le connecteur entre modules. C4 : C1 et C2 tiennent dans tout sous-gabarit et à tout grain ; à un package par module, Cargo refuse les connecteurs croisés.
+
+**Ce qui se vérifie par outil, et ce qui se juge.** Le graphe de `cargo metadata` décide R0 à R7, le compilateur R8, l’arbre R9 et R10. Trois jugements restent : une fonction qui décide une règle du domaine quitte le shared kernel ; un package externe qui fait une entrée-sortie va dans la liste d’un adapter, jamais d’une application ; un port bien nommé resterait vrai si la technologie changeait [[gabarit-verifier]].
+
+**Les treize décisions, par défaut.** Chaque ligne donne le choix par défaut [[reference]] ; les cas de bascule sont dans les fiches [[decisions-structure]] [[decisions-interaction]] [[decisions-preuve]].
+
+@generated defauts

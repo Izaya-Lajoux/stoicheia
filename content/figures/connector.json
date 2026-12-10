@@ -1,0 +1,24 @@
+{
+  "module": {
+    "nom": "`<module>`",
+    "texte": "exprime un besoin par un driven port",
+    "port": "`for-<driven-purpose>`"
+  },
+  "autre_module": {
+    "nom": "`<other-module>`",
+    "texte": "offre un service par un driving port",
+    "port": "`for-<driving-purpose>`"
+  },
+  "connecteur": {
+    "nom": "connecteur",
+    "chemin": "`<module>/driven-adapters/for-<driven-purpose>/<other-module>/`",
+    "realise": "réalise",
+    "appelle": "appelle"
+  },
+  "configurator": {
+    "nom": "configurator",
+    "texte": "branche le connecteur, ou un test double, ou une technologie"
+  },
+  "entre_les_modules": "ni l’un ni l’autre ne dépend de l’autre",
+  "trait_plein": "dépendance"
+}

@@ -1,0 +1,40 @@
+{
+  "oui": "oui",
+  "non": "non",
+  "questions": [
+    {
+      "question": "Change-t-il avec une technologie ?",
+      "forme": "adapter",
+      "precision": "aux bords d’un module"
+    },
+    {
+      "question": "Assemble-t-il pour livrer ?",
+      "forme": "configurator",
+      "precision": ""
+    },
+    {
+      "question": "Sans règle du domaine, un équivalent hors du dépôt ?",
+      "forme": "bibliothèque technique",
+      "precision": ""
+    },
+    {
+      "question": "Petit modèle partagé par accord ?",
+      "forme": "shared kernel",
+      "precision": ""
+    },
+    {
+      "question": "Variation de règle d’un composant ?",
+      "forme": "policy",
+      "precision": ""
+    }
+  ],
+  "suite": "question suivante",
+  "fin": "dernière question",
+  "derniere": {
+    "question": "Orthogonal aux modules existants ?",
+    "forme": "module",
+    "precision": "un hexagone",
+    "sinon": "fusion avec le module dont il ne se sépare pas",
+    "note": "quatre conditions et un couplage de changement sous le seuil décident la dernière question"
+  }
+}

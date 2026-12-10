@@ -1,0 +1,35 @@
+# Updates the inputs of devenv.lock each week and proposes the result as a pull request.
+# Dependabot covers Cargo and the actions: .github/dependabot.yml.
+# The repository must let GitHub Actions create pull requests, in its settings.
+# check.yml runs on that pull request once someone with write access approves the run, as for
+# every pull request that GITHUB_TOKEN opens or updates:
+# https://docs.github.com/en/actions/concepts/security/github_token
+name: Update
+
+on:
+  schedule:
+    - cron: "43 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # The action below pushes with its own token.
+      # devenv alone: devenv update enters no shell, so no Git hook gets installed.
+      - uses: ./.github/actions/development-shell
+      - run: devenv update
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: update/devenv-lock
+          delete-branch: true
+          commit-message: "chore: update the inputs of devenv.lock"
+          title: "chore: update the inputs of devenv.lock"
+          body: "`devenv update`. Approve the run of check.yml to check the result."

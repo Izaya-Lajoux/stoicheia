@@ -1,0 +1,1 @@
+Un module dans le gabarit. L’application réalise ses driving ports et appelle ses driven ports ; les adapters traduisent vers les technologies et dépendent toujours d’un port ; le configurator les branche. En bas, le shared kernel et les bibliothèques techniques, à la racine du dépôt ; la policy, elle, vit dans l’application.

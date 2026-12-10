@@ -1,0 +1,61 @@
+{
+  "application": {
+    "nom": "`application/`",
+    "texte": "l’intérieur d’un module ; organisation libre ; ne connaît ses acteurs qu’à travers ses ports"
+  },
+  "driving_ports": {
+    "titre": "driving ports",
+    "nom": "`for-<driving-purpose>`"
+  },
+  "driven_ports": {
+    "titre": "driven ports",
+    "nom": "`for-<driven-purpose>`"
+  },
+  "gauche": [
+    {
+      "nom": "`<technology>/`",
+      "texte": "driving adapter ; pour une personne, un programme",
+      "vers": "`for-<driving-purpose>`"
+    },
+    {
+      "nom": "`tests/`",
+      "texte": "harnais de test, sans adapter ; un acteur automatisé",
+      "vers": "`for-<driving-purpose>`"
+    }
+  ],
+  "droite": [
+    {
+      "nom": "`<technology>/`",
+      "texte": "driven adapter ; vers un fichier, un appareil",
+      "vers": "`for-<driven-purpose>`"
+    },
+    {
+      "nom": "`test-double/`",
+      "texte": "test double ; la mémoire du test",
+      "vers": "`for-<driven-purpose>`, le même port"
+    },
+    {
+      "nom": "`<other-module>/`",
+      "texte": "connecteur ; vers un autre module",
+      "vers": "`for-<driven-purpose>`, l’autre port"
+    }
+  ],
+  "configurator": {
+    "nom": "`configurators/<configuration>/`",
+    "texte": "choisit un adapter par port, branche, démarre",
+    "vers": "fils de branchement vers le driving adapter, l’application et le connecteur"
+  },
+  "bas": [
+    {
+      "nom": "`shared-kernel/`",
+      "texte": "types partagés par accord"
+    },
+    {
+      "nom": "`technical-libraries/`",
+      "texte": "sans règle du domaine"
+    }
+  ],
+  "trait_plein": "dépendance : toujours vers l’intérieur",
+  "trait_tirete": "branchement par le configurator",
+  "sous_le_bas": "le shared kernel, patron de Domain-Driven Design ; la bibliothèque technique, propre au document"
+}

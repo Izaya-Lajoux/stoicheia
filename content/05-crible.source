@@ -1,0 +1,121 @@
+@chapter Le crible | Classer un composant : orthogonalité, couplage de changement, six formes possibles, une fiche par composant.
+
+@page crible-vue | Le crible | Le crible en une page | Cinq questions donnent une forme ; un test d’orthogonalité garde l’entrée des modules
+
+Le crible prend un composant et lui donne une forme. Il travaille en trois temps. **Classer** : cinq questions ordonnées ; la première réponse positive décide [[crible-regle]]. **Éprouver** : un composant qui atteint la dernière sortie ne devient module que s’il est orthogonal aux modules existants [[crible-orthogonalite]], ce qu’une mesure de couplage peut réfuter [[crible-couplage]]. **Doser** : le subdomain dit le soin qu’on lui doit [[crible-subdomains]]. Une fiche consigne le résultat [[crible-fiche]].
+
+@figure sieve
+@endfigure
+
+**Pourquoi un crible plutôt qu’un jugement au cas par cas.** Un jugement au cas par cas fabrique des modules par habitude, et chaque module coûte : des ports, des adapters, des test doubles, un nom. Le crible ne donne la forme la plus chère, le module, qu’à ce qui la mérite, et il dit pourquoi, question par question. Deux personnes qui l’appliquent au même composant aboutissent à la même forme, ou savent sur quelle question elles divergent.
+
+@page crible-orthogonalite | Le crible | L’orthogonalité, définie | Quatre conditions, chacune avec sa source et son moyen de vérification
+
+Deux composants $X$ et $Y$ sont orthogonaux quand les quatre conditions suivantes tiennent ensemble.
+
+@cols 0.19 0.29 0.2 0.32
+| Condition | Énoncé | Source | Vérification |
+| Raisons de changer distinctes | $X$ et $Y$ évoluent pour des motifs différents. | Parnas, 1972 ; Martin, 2003 | Le couplage de changement de $X$ et $Y$ reste sous le seuil $s$ [[crible-couplage]]. |
+| Écritures disjointes | Aucun des deux n’écrit les données de l’autre. | Bernstein, 1966 | Des champs privés : seul le propriétaire d’une donnée a de quoi l’écrire. |
+| Tests séparés | Chacun se teste avec l’autre remplacé par un test double. | Meszaros, 2007 | La suite de tests de chacun passe sans l’autre. |
+| Changements internes isolés | Changer l’intérieur de $X$ ne touche jamais $Y$. | Parnas, 1972 | Le graphe des dépendances : aucune dépendance vers l’intérieur d’un autre module, conséquence C1 [[gabarit-regles]]. |
+
+**La seule condition qui a une notation.** Bernstein (1966) pose trois conditions pour que deux traitements puissent s’exécuter en parallèle. Avec $I(X)$ l’ensemble des données que $X$ lit et $O(X)$ l’ensemble des données qu’il écrit :
+
+@math
+I(X) \cap O(Y) = \varnothing, \qquad O(X) \cap I(Y) = \varnothing, \qquad O(X) \cap O(Y) = \varnothing
+@endmath
+
+L’orthogonalité n’exige que la troisième : deux modules peuvent se lire l’un l’autre, par leurs ports, mais pas écrire les mêmes données. Les trois autres conditions de l’orthogonalité s’énoncent sans formule, et se vérifient par les moyens du tableau.
+
+**Ce qui la réfute.** Un composant doit écrire les données d’un autre : on déplace la donnée vers son seul écrivain, ou on fusionne. Un test de l’un ne passe pas sans l’autre réel : le port qui les sépare est mal coupé.
+
+@page crible-couplage | Le crible | La mesure qui réfute | Le couplage de changement compte les versions communes ; au-dessus d’un seuil, on fusionne
+
+L’orthogonalité se décide par des raisons ; le couplage de changement la contrôle par des faits. Il compte, dans l’historique des versions, la part des versions qui touchent les deux composants à la fois. Gall, Hajek et Jazayeri (1998) décrivent la notion sous le nom de *logical coupling* ; D’Ambros, Lanza et Robbes (2009) la nomment *change coupling*, terme que Tornhill (2024) adopte après avoir écrit *temporal coupling* (Tornhill, 2015). Ce document la formalise par l’indice de Jaccard (1901), où $V(X)$ est l’ensemble des versions qui modifient $X$ :
+
+@math
+c(X, Y) = \frac{|\,V(X) \cap V(Y)\,|}{|\,V(X) \cup V(Y)\,|} \in [0, 1]
+@endmath
+
+$c = 0$ : jamais modifiés ensemble. $c = 1$ : toujours modifiés ensemble. Au-dessus d’un seuil $s$, $X$ et $Y$ ne sont pas orthogonaux, et on les fusionne.
+
+@edition mise-en-page: @figure coupling
+@edition mise-en-page: @endfigure
+
+@cols 0.3 0.7
+| Paramètre | Valeur et justification |
+| Seuil $s$ | $0{,}3$ pour commencer : un choix, à relever si des modules sains sont fusionnés à tort, à baisser si des modules couplés passent. |
+| Fenêtre | Les cinquante dernières versions qui touchent $X$ ou $Y$ : un choix, qui oublie les couplages anciens et résolus. |
+| Indice | L’indice de Jaccard se lit directement : la part des versions communes parmi toutes celles qui touchent l’un ou l’autre. L’outil de Tornhill (Code Maat, 2025) rapporte les versions communes à la moyenne des versions des deux composants, ce qui est le coefficient $D$ de Dice (1945) ; les deux mesures se déduisent l’une de l’autre, $c = D / (2 - D)$. Le seuil $s = 0{,}3$ équivaut à $D \approx 0{,}46$ ; le seuil par défaut de cet outil, $D = 0{,}30$, équivaut à $c \approx 0{,}18$. |
+| Sans historique | Une prédiction : on liste les changements attendus, on compte ceux qui toucheraient les deux, et on applique la même formule à cette liste [[cas-crible]]. |
+
+**Ce qui limite la mesure.** Le couplage de changement mesure une corrélation, pas une cause : deux composants modifiés ensemble par la même personne, dans les mêmes versions, par habitude, paraissent couplés. Il ne remplace pas les quatre conditions ; il les met à l’épreuve.
+
+@page crible-regle | Le crible | La règle de classement | Cinq questions dans l’ordre ; la première réponse positive donne la forme
+
+On DOIT poser les questions dans l’ordre ; la première réponse positive décide.
+
+1. **Change-t-il avec une technologie ?** Alors c’est un **adapter**, aux bords d’un module.
+2. **Assemble-t-il des modules pour une livraison ?** Alors c’est un **configurator**.
+3. **N’a-t-il aucune règle du domaine, et un équivalent existe-t-il hors du dépôt ?** Alors c’est une **bibliothèque technique**.
+4. **Est-ce un petit modèle partagé par plusieurs modules, modifié d’un commun accord ?** Alors c’est le **shared kernel**.
+5. **Est-ce une variation de règle à l’intérieur d’un autre composant ?** Alors c’est une **policy** de ce composant.
+6. Sinon, avec sa raison de changer, ses données et ses règles, c’est un **module**, s’il est orthogonal aux modules existants ; sinon, on le fusionne avec celui dont il ne se sépare pas.
+
+En notation, le crible est une fonction de l’ensemble $\mathcal{C}$ des composants vers l’ensemble $\mathcal{F}$ des six formes, définie par la première question $q_i$ qui répond oui, où $q_6$ répond toujours oui ; $\kappa$ est cette fonction, $x$ un composant et $f_i$ la forme que donne $q_i$. La fusion n’est pas une forme : elle rattache le composant à un module existant. Cette structure est une liste de décision au sens de Rivest (1987) : une suite ordonnée de tests, dont le premier satisfait donne la valeur, et une valeur par défaut en dernier.
+
+@math
+\kappa(x) &= f_{\min\{i \,:\, q_i(x)\}},
+\mathcal{F} &= \{\text{adapter},\ \text{configurator},\ \text{bibliothèque technique},\ \text{shared kernel},\ \text{policy},\ \text{module}\}
+@endmath
+
+@cols 0.21 0.3 0.33 0.16
+| Forme | Signe distinctif | Place dans l’arbre | Origine |
+| Adapter | Change avec une technologie | `<module>/driving-adapters/…`, `<module>/driven-adapters/…` | Cockburn, 2005 |
+| Configurator | Assemble pour livrer | `configurators/<configuration>/` | Cockburn et Garrido de Paz, 2024 |
+| Bibliothèque technique | Aucune règle du domaine | `technical-libraries/<library>/` | Propre au document |
+| Shared kernel | Partagé par accord | `shared-kernel/` | Evans, 2003 |
+| Policy | Variation d’une règle | Dans `<module>/application/` | Evans, 2003 ; Gamma, Helm, Johnson et Vlissides, 1994 |
+| Module | Sa raison de changer, ses données, ses règles | `<module>/` | Cockburn, 2005 ; Evans, 2003 |
+
+**Pourquoi cet ordre.** La technologie passe en premier, parce qu’un adapter ressemble souvent à une bibliothèque : il en a l’apparence, mais il change quand la technologie change. Elle passe aussi avant la policy : une réalisation interchangeable qui appelle un acteur est un adapter [[gabarit-autres-formes]]. L’assemblage passe avant les règles, parce qu’un configurator touche tout sans rien décider. La bibliothèque passe avant le shared kernel, parce qu’un modèle générique partagé, comme des vecteurs, n’est pas un sens du domaine. La policy passe avant le module, parce qu’une variation sans données propres ne mérite ni ports ni adapters.
+
+**Ce qui réfuterait l’ordre.** Un composant classé bibliothèque doit un jour lire un fichier : la question de la technologie a été mal posée. Une policy finit par posséder ses données : la question 5 a répondu oui à tort, et le composant remonte à la question 6.
+
+@page crible-subdomains | Le crible | Les subdomains | Le type de subdomain dit le soin qu’on doit à une forme, pas sa forme
+
+Le crible donne une forme ; le subdomain dit combien de soin elle mérite. Les deux classements sont indépendants : un module peut servir un supporting subdomain, une bibliothèque peut servir le core domain.
+
+@cols 0.24 0.42 0.34
+| Type | Sens | Traitement |
+| Core domain | Ce qui distingue le logiciel et ne s’acquiert nulle part. | Module, le plus soigné : invariants écrits, suite de tests complète. |
+| Supporting subdomain | Ce qui sert le core domain, spécifique sans être distinctif. | Module plus léger, ou policy d’un module du core domain. |
+| Generic subdomain | Un modèle dont un équivalent existe hors du dépôt. | Bibliothèque technique, ou package externe. |
+| Aucun : infrastructure | Ce qui n’est pas un modèle du domaine : exécution, persistance, technologie. | Bibliothèque technique ou adapter. |
+
+Les trois premiers types viennent d’Evans (2003) et Vernon (2013). La quatrième ligne reprend la couche d’infrastructure d’Evans (2003) : elle n’est pas un subdomain, mais un composant peut n’appartenir qu’à elle.
+
+**Précision.** Le shared kernel n’est pas un type de subdomain : c’est une relation entre deux bounded contexts, qu’Evans (2003) note sur la carte des contextes.
+
+@page crible-fiche | Le crible | La fiche d’un composant | Treize champs ; une fiche par composant classé, remplie avant d’écrire le code
+
+La fiche consigne le passage d’un composant au crible. Elle se remplit avant le code, et se révise quand un champ cesse d’être vrai. L’étude de cas en donne deux exemples complets [[cas-fiches-modules]] et quatre abrégés [[cas-fiches-autres]].
+
+@cols 0.27 0.73
+| Champ | Ce qu’il dit |
+| Définition | Ce qu’est le composant, en une phrase. |
+| Forme | La sortie du crible, et la question qui l’a donnée. |
+| Subdomain | Core domain, supporting subdomain, generic subdomain, ou aucun : infrastructure. |
+| Place dans l’arbre | Son chemin dans le gabarit [[gabarit-arbre]]. |
+| Raison de changer | Le motif unique qui le fait évoluer. |
+| Possède | Les données dont il est le seul écrivain. |
+| Lit | Ce qu’il consulte, toujours par un port ou un type du shared kernel. |
+| Offre | Ses driving ports et leurs opérations ; pour une policy, ses réalisations. |
+| Requiert | Ses driven ports : ce dont il a besoin du dehors. |
+| Invariants | Ce qui doit toujours être vrai, en formule ou en test. |
+| Test d’orthogonalité | Ce qui prouve qu’il est orthogonal aux autres modules. |
+| Questions ouvertes | Ce qui reste à trancher. |
+| Ce qui le réfuterait | Le signe qu’il est mal classé ou mal découpé. |
+
+Quatre champs se vérifient : Possède, par la visibilité de ses données ; Lit, Offre et Requiert, par le graphe des dépendances et les ports du module.

@@ -1,0 +1,14 @@
+{
+  "ensemble_x": "$V(X)$",
+  "ensemble_y": "$V(Y)$",
+  "reunion": "au dénominateur : les versions qui touchent l’un ou l’autre",
+  "commun": "au numérateur : les versions qui touchent les deux",
+  "zero": "$c = 0$",
+  "sens_de_zero": "jamais modifiés ensemble",
+  "un": "$c = 1$",
+  "sens_de_un": "toujours modifiés ensemble",
+  "seuil": "seuil $s = 0{,}3$",
+  "sous_le_seuil": "orthogonalité non réfutée",
+  "au_dessus": "non orthogonaux : on les fusionne",
+  "valeur_du_seuil": 0.3
+}

@@ -1,0 +1,38 @@
+# The inputs of devenv.nix, which devenv.lock pins: https://devenv.sh/inputs/
+# devenv fails when its command has another version: https://devenv.sh/reference/yaml-options/#require_version
+# Keep it equal to the tag of the devenv input below.
+# Not `true`, which compares with src/modules/latest-version: that file reads 2.3.1 at tag v2.4.0.
+require_version: "2.4.0"
+inputs:
+  # The modules of the devenv command that the hosts install from nixpkgs.
+  devenv:
+    url: github:cachix/devenv/v2.4.0?dir=src/modules
+  nixpkgs:
+    url: github:NixOS/nixpkgs/nixos-26.11
+  nixos-wsl:
+    # release-YY.MM of the NixOS release of nixpkgs, or main until NixOS-WSL publishes it.
+    url: github:nix-community/NixOS-WSL/main
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+  # The machines of devenv require it, even for a host that exists: https://devenv.sh/machines/
+  disko:
+    url: github:nix-community/disko
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+  # The toolchain of rust-toolchain.toml, for languages.rust.toolchainFile.
+  rust-overlay:
+    url: github:oxalica/rust-overlay
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+  # The advisory database of `check dependencies.advisories`.
+  advisory-db:
+    url: github:rustsec/advisory-db
+    flake: false
+  git-hooks:
+    url: github:cachix/git-hooks.nix
+    inputs:
+      nixpkgs:
+        follows: nixpkgs

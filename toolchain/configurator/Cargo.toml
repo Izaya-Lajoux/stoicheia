@@ -1,0 +1,17 @@
+[package]
+name = "configurator-toolchain"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+toolchain-application.workspace = true
+toolchain-driven-adapter-for-executing-jobs-development-shell.workspace = true
+toolchain-driven-adapter-for-inspecting-changes-git.workspace = true
+toolchain-driven-adapter-for-reporting-progress-terminal.workspace = true
+toolchain-driving-adapter-for-operating-repository-command-line.workspace = true
+
+[lints]
+workspace = true

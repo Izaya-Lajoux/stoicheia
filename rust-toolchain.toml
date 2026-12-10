@@ -1,0 +1,14 @@
+# https://rust-lang.github.io/rustup/overrides.html#the-toolchain-file
+# An exact toolchain, never a bare channel, so that rustup and Nix resolve the same one.
+# The nightly channel: documentation/decisions/0008-build-with-a-dated-nightly-rust-toolchain.md
+# A newer date must ship every component below, as the component history shows:
+# https://rust-lang.github.io/rustup-components-history/
+# If the date is newer than the index of rust-overlay, run `devenv update rust-overlay` first.
+[toolchain]
+channel = "nightly-2026-12-05"
+profile = "minimal"
+# rust-analyzer and rust-src serve editors; clippy and rustfmt serve the checks.
+components = ["clippy", "rust-analyzer", "rust-src", "rustfmt"]
+# The standard library of each platform that the binaries ship to, beside the machine itself.
+# Keep in step with `targets` in deny.toml.
+targets = ["x86_64-pc-windows-gnu"]
