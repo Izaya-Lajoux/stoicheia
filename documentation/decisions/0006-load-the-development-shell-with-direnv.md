@@ -71,7 +71,7 @@ finds the toolchain that the toolchain file names.
 
 - Good, because it reloads the environment natively.
 - Bad, because it requires that framework,
-  which [ADR 0004](0004-derive-the-development-shell-from-the-build-of-the-game.md)
+  which [ADR 0004](0004-derive-the-development-shell-from-the-build-of-the-project.md)
   rejects.
 
 ## More Information

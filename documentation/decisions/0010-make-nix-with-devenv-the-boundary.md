@@ -12,7 +12,7 @@ made Nix with flakes the layer that every machine shares.
 Above it, the repository then assembled by hand
 what a development environment framework provides as modules:
 the development shell, its scripts, the formatters, the Git hooks,
-the checks and the configuration of the hosts.
+and the checks.
 Which layer does every machine share,
 so that everything above it is declared once
 and gives the same result everywhere?
@@ -22,7 +22,7 @@ and gives the same result everywhere?
 - Reproducibility: the same inputs give the same result
   on every machine, whatever state the machine starts from.
 - Independence from the operating system and the editor.
-- One declaration for development, checks, delivery and hosts.
+- One declaration for development, checks and delivery.
 - Every change can be rolled back.
 - Upkeep within the reach of a single developer.
 
@@ -36,16 +36,16 @@ and gives the same result everywhere?
 
 Chosen option: "Nix with devenv",
 because its modules declare the development shell, the formatters,
-the Git hooks, the outputs and the hosts in one configuration,
+the Git hooks and the outputs in one configuration,
 under one lock file,
 so the repository maintains configuration instead of assembly.
 
 ### Consequences
 
-- Good, because tools, libraries, checks, packages
-  and the configuration of NixOS hosts come from one lock file.
-- Good, because each change to a host creates a new generation,
-  and a rollback returns to an earlier one.
+- Good, because tools, libraries, checks and packages
+  come from one lock file.
+- Good, because a change of the inputs is a change of `devenv.lock`,
+  which Git can revert.
 - Good, because a module of devenv replaces
   the code that the repository maintained for the same purpose.
 - Bad, because devenv evaluates in impure mode:
@@ -60,7 +60,7 @@ so the repository maintains configuration instead of assembly.
   in addition to the Nix language and ecosystem.
 - Bad, because Nix does not run natively on Windows,
   so a Windows workstation still needs a Linux layer
-  ([ADR 0002](0002-host-the-linux-layer-on-windows-with-nixos-in-wsl.md)).
+  ([WSL](https://learn.microsoft.com/en-us/windows/wsl/install)).
 
 ### Confirmation
 
@@ -100,6 +100,5 @@ stay rejected for the reasons it gives.
 - [devenv](https://devenv.sh/)
 - [devenv: inputs](https://devenv.sh/inputs/)
 - [devenv: outputs](https://devenv.sh/outputs/)
-- [devenv: machines](https://devenv.sh/machines/)
 - [devenv: using with flakes](https://devenv.sh/guides/using-with-flakes/)
 - [Nix manual: pure evaluation](https://nix.dev/manual/nix/stable/command-ref/conf-file#conf-pure-eval)

@@ -5,8 +5,9 @@
 # The advisories belong to cargo-audit, as .cargo/audit.toml sets.
 
 [graph]
-# The platforms that the binaries ship to. Keep in step with `targets` in rust-toolchain.toml.
-targets = [{ triple = "x86_64-unknown-linux-gnu" }, { triple = "x86_64-pc-windows-gnu" }]
+# The platforms that the binaries ship to.
+# Keep in step with `targets` in rust-toolchain.toml, which lists none beside the machine itself.
+targets = [{ triple = "x86_64-unknown-linux-gnu" }]
 all-features = true
 
 [bans]
@@ -14,8 +15,8 @@ multiple-versions = "deny" # `cargo tree --duplicates` lists them.
 wildcards = "deny"
 allow-wildcard-paths = true # Path dependencies between crates of the workspace.
 deny = [
-  { crate = "openssl", reason = "rustls: no system library to link when cross-compiling" },
-  { crate = "openssl-sys", reason = "rustls: no system library to link when cross-compiling" },
+  { crate = "openssl", reason = "rustls: no system library to link" },
+  { crate = "openssl-sys", reason = "rustls: no system library to link" },
 ]
 # Each entry names the crate and the dependencies that require two versions of it.
 skip = []

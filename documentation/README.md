@@ -6,23 +6,13 @@ Development requires a machine running Nix and devenv,
 at the version that [`devenv.yaml`](../devenv.yaml) requires.
 Above that boundary, everything that this repository declares
 comes from the same locked inputs on every machine.
-Only the way to reach the boundary depends on the host.
 See [ADR 0010](decisions/0010-make-nix-with-devenv-the-boundary.md).
-
-| Host | Guide |
-| --- | --- |
-| Windows | [Set up a Windows workstation](how-to-guides/set-up-a-windows-workstation.md) |
-
-## Hosts
-
-On NixOS, this repository also declares the host itself,
-as a machine of devenv in [`nix/hosts.nix`](../nix/hosts.nix).
-Each host has its configuration in a directory of [`hosts/`](../hosts).
-See [ADR 0003](decisions/0003-declare-the-hosts-in-the-project-repository.md).
-
-| Host | Configuration | Platform |
-| --- | --- | --- |
-| `workstation` | [`hosts/workstation/configuration.nix`](../hosts/workstation/configuration.nix) | NixOS in WSL |
+To reach it, follow the
+[getting started guide of devenv](https://devenv.sh/getting-started/),
+which installs Nix, then devenv.
+On Windows, Nix runs in
+[WSL](https://learn.microsoft.com/en-us/windows/wsl/install),
+for example with [NixOS-WSL](https://nix-community.github.io/NixOS-WSL/).
 
 ## Commands
 
@@ -30,30 +20,29 @@ Run these commands in the repository root.
 `direnv allow` and `devenv shell` load the development shell,
 which holds the other commands.
 Nix stays at the boundary: [`devenv.nix`](../devenv.nix)
-declares the development shell and the hosts in [`nix/`](../nix).
+declares the development shell in [`nix/`](../nix).
 
 | Command | Effect |
 | --- | --- |
 | `direnv allow` | Loads the development shell whenever a terminal or an editor enters the repository. Run it once per clone, and again after a change to [`.envrc`](../.envrc). |
 | `devenv shell` | Starts the development shell without direnv. |
-| `menu` | Lists the commands of the toolchain, `build` to `switch`, with their descriptions. |
-| `build [ARTIFACT…] [--target TUPLE]… [--package NAME]… [--host NAME]… [--profile PROFILE]` | Builds artifacts and prints one path per line: `binaries` (the default) with Cargo, `documentation` with `cargo doc`, `licenses` with cargo-about, `hosts` with Nix. In `release` by default. |
-| `run BINARY [--target TUPLE] [--profile PROFILE] [-- ARGUMENTS…]` | Builds a binary of the workspace and runs it with `cargo run`, for the machine itself by default; for Windows, under Wine. In `dev` by default. |
-| `check [CHECK…] [--target TUPLE]… [--package NAME]… [--host NAME]… [--profile PROFILE] [--filter PATTERN]` | Runs the checks of the table below, all of them by default, to the end, and reports each one. |
+| `menu` | Lists the commands of the toolchain, `build` to `bench`, with their descriptions. |
+| `build [ARTIFACT…] [--target TUPLE]… [--package NAME]… [--profile PROFILE]` | Builds artifacts and prints one path per line: `binaries` (the default) with Cargo, `documentation` with `cargo doc`, `licenses` with cargo-about. In `release` by default. |
+| `run BINARY [--target TUPLE] [--profile PROFILE] [-- ARGUMENTS…]` | Builds a binary of the workspace and runs it with `cargo run`, for the machine itself by default. In `dev` by default. |
+| `check [CHECK…] [--target TUPLE]… [--package NAME]… [--profile PROFILE] [--filter PATTERN]` | Runs the checks of the table below, all of them by default, to the end, and reports each one. |
 | `fix [CHECK…] [--target TUPLE]… [--package NAME]… [--allow-dirty]` | Applies the fix of each check named that has one, then runs those checks again. Refuses a repository with uncommitted changes, unless `--allow-dirty`. |
 | `bench [BENCHMARK…] [--target TUPLE] [--package NAME]… [--filter PATTERN] [--save-baseline NAME \| --baseline NAME]` | Measures the benchmarks of the workspace, in Cargo's `bench` profile. |
-| `switch HOST` | Builds a host of the [Hosts](#hosts) table and activates it, as `nixos-rebuild switch` does. Needs `sudo`. |
 | `bacon` | Runs `cargo check` again at each change of a file, and shows its errors. |
 
 A name of the form `group.member` chooses a subject;
 the name of a group chooses all of its members.
 An option splits the subjects that depend on it into one job each:
-`--target` takes `x86_64-unknown-linux-gnu` or `x86_64-pc-windows-gnu`,
+`--target` takes the machine itself and each target
+that [`rust-toolchain.toml`](../rust-toolchain.toml) lists,
 all of them by default.
 An option that no subject chosen accepts is an error.
 Each job runs its tool in the development shell,
-on the files of the repository; Cargo links for Windows
-with MinGW and runs its tests under Wine.
+on the files of the repository.
 The exit code is 0 when every job succeeds, 1 when one fails,
 2 for a wrong argument, or when the toolchain cannot read the repository,
 such as outside the development shell.
@@ -81,9 +70,8 @@ The artifacts leave out the packages of `toolchain`.
 | `dependencies.bans`, `.licenses`, `.sources` | cargo-deny, as [`deny.toml`](../deny.toml) sets | | |
 | `dependencies.unused` | cargo-machete | | removes them from `Cargo.toml` |
 | `documents.links` | lychee, offline, as [`lychee.toml`](../lychee.toml) sets | | |
-| `tests.unit`, `.integration` | cargo-nextest, under Wine for Windows | target | |
+| `tests.unit`, `.integration` | cargo-nextest | target | |
 | `tests.documentation` | `cargo test --doc`, which nextest does not run | target | |
-| `tests.hosts` | Nix, which builds the system of the host, as `nixos-rebuild build` does | host | |
 
 Each command of the development shell prints its usage with `--help`
 and runs from any directory of the repository.
@@ -116,7 +104,6 @@ Dependabot proposes the updates of the crates and the actions,
 as [`dependabot.yml`](../.github/dependabot.yml) sets.
 See [ADR 0005](decisions/0005-declare-the-rust-toolchain-apart-from-the-operating-system.md),
 [ADR 0008](decisions/0008-build-with-a-dated-nightly-rust-toolchain.md),
-[ADR 0009](decisions/0009-cross-compile-the-game-for-windows-from-linux.md),
 [ADR 0011](decisions/0011-declare-the-development-shell-with-the-modules-of-devenv.md),
 [ADR 0012](decisions/0012-load-the-development-shell-of-devenv-with-direnv.md)
 and [ADR 0013](decisions/0013-build-and-check-with-a-toolchain-written-in-rust.md).
@@ -129,6 +116,5 @@ See [ADR 0000](decisions/0000-separate-living-documentation-from-project-records
 
 | Kind | Directory | Format |
 | --- | --- | --- |
-| How-to guides (Diátaxis) | [how-to-guides](how-to-guides) | Diátaxis how-to guide |
 | Reference (Diátaxis) | [reference](reference) | Diátaxis reference |
 | Decisions (project record) | [decisions](decisions) | MADR |

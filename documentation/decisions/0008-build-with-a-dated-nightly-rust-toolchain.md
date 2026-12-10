@@ -59,7 +59,7 @@ for Nix, rustup and editors.
   a newer date can break the build,
   or rename and remove Clippy lints that `Cargo.toml` configures.
 - Bad, because code that enables an unstable feature
-  ties the game to the nightly channel:
+  ties the project to the nightly channel:
   the feature can change or disappear,
   and a return to the stable channel means removing it first.
 - Bad, because some nightly toolchains lack a component,
@@ -101,7 +101,7 @@ reports that nightly toolchain.
 
 ## More Information
 
-Revisit if the game must ship on a platform
+Revisit if the project must ship on a platform
 that requires a stable toolchain,
 or if moving the date forward
 costs more than the features it brings.

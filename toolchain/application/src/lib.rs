@@ -32,8 +32,6 @@ pub struct Repository {
     /// Binaries of the product: what `run` runs.
     pub binaries: Vec<CargoTarget>,
     pub benchmarks: Vec<CargoTarget>,
-    /// Hosts that the repository declares.
-    pub hosts: Vec<String>,
 }
 
 /// Applies verbs to the repository, through an executor of jobs, and reports each job.
@@ -71,7 +69,7 @@ where
         let results = match verb {
             Verb::Build => Results::Artifacts,
             Verb::Check | Verb::Fix => Results::Report,
-            Verb::Run | Verb::Bench | Verb::Switch => Results::Program,
+            Verb::Run | Verb::Bench => Results::Program,
         };
         self.reporter.operation_started(Operation {
             verb: verb.name(),
@@ -114,7 +112,6 @@ where
         let repository = &self.repository;
         require_known("target", &request.targets, &repository.targets)?;
         require_known("package", &request.packages, &repository.packages)?;
-        require_known("host", &request.hosts, &repository.hosts)?;
         let jobs = match request.verb {
             Verb::Build => {
                 // The binaries by default: what `build` with no subject is for.
@@ -153,14 +150,13 @@ where
             }
             Verb::Run => vec![self.run_job(request)?],
             Verb::Bench => self.bench_jobs(request)?,
-            Verb::Switch => vec![self.switch_job(request)?],
         };
         Ok(self.run(request, &jobs))
     }
 }
 
 impl<Executor, Changes, Reporter> Toolchain<Executor, Changes, Reporter> {
-    /// One job for each combination of target, package and host that a subject splits along.
+    /// One job for each combination of target and package that a subject splits along.
     fn expand(
         &self,
         verb: executing::Verb,
@@ -172,25 +168,21 @@ impl<Executor, Changes, Reporter> Toolchain<Executor, Changes, Reporter> {
         let mut jobs = Vec::new();
         for subject in subjects {
             let packages = axis(subject.per_package, &request.packages, &[]);
-            let hosts = axis(subject.per_host, &request.hosts, &repository.hosts);
             let profile = subject.profiled.then(|| request.profile.unwrap_or(default));
             let filter = request.filter.clone().filter(|_| subject.runs_cases);
             let targets = axis(subject.per_target, &request.targets, &repository.targets);
             for target in &targets {
                 for package in &packages {
-                    for host in &hosts {
-                        jobs.push(Job {
-                            verb,
-                            subject: subject.name.to_owned(),
-                            target: target.clone(),
-                            package: package.clone(),
-                            host: host.clone(),
-                            profile: profile.map(job_profile),
-                            filter: filter.clone(),
-                            baseline: None,
-                            arguments: Vec::new(),
-                        });
-                    }
+                    jobs.push(Job {
+                        verb,
+                        subject: subject.name.to_owned(),
+                        target: target.clone(),
+                        package: package.clone(),
+                        profile: profile.map(job_profile),
+                        filter: filter.clone(),
+                        baseline: None,
+                        arguments: Vec::new(),
+                    });
                 }
             }
         }
@@ -218,7 +210,6 @@ impl<Executor, Changes, Reporter> Toolchain<Executor, Changes, Reporter> {
             subject: binary.name.clone(),
             target: Some(target.clone()),
             package: Some(binary.package.clone()),
-            host: None,
             profile: Some(job_profile(request.profile.unwrap_or(Profile::Dev))),
             filter: None,
             baseline: None,
@@ -269,29 +260,12 @@ impl<Executor, Changes, Reporter> Toolchain<Executor, Changes, Reporter> {
                 subject: benchmark.name.clone(),
                 target: Some(target.clone()),
                 package: Some(benchmark.package.clone()),
-                host: None,
                 profile: None,
                 filter: request.filter.clone(),
                 baseline: request.baseline.clone().map(job_baseline),
                 arguments: Vec::new(),
             })
             .collect())
-    }
-
-    fn switch_job(&self, request: &Request) -> Result<Job, UsageError> {
-        let host = single("host", &request.subjects)?;
-        require_known("host", &request.subjects, &self.repository.hosts)?;
-        Ok(Job {
-            verb: executing::Verb::Switch,
-            subject: host.to_owned(),
-            target: None,
-            package: None,
-            host: Some(host.to_owned()),
-            profile: None,
-            filter: None,
-            baseline: None,
-            arguments: Vec::new(),
-        })
     }
 }
 
@@ -389,7 +363,7 @@ fn names_of(catalog: &[Subject]) -> Vec<String> {
 /// Refuses an option that the verb does not take.
 fn accept_options_of_verb(request: &Request) -> Result<(), UsageError> {
     use Verb::{Bench, Build, Check, Fix, Run};
-    let options: [(&str, bool, &[Verb]); 8] = [
+    let options: [(&str, bool, &[Verb]); 7] = [
         (
             "--target",
             !request.targets.is_empty(),
@@ -400,7 +374,6 @@ fn accept_options_of_verb(request: &Request) -> Result<(), UsageError> {
             !request.packages.is_empty(),
             &[Build, Check, Fix, Bench],
         ),
-        ("--host", !request.hosts.is_empty(), &[Build, Check]),
         ("--profile", request.profile.is_some(), &[Build, Run, Check]),
         ("--filter", request.filter.is_some(), &[Check, Bench]),
         (
@@ -431,7 +404,7 @@ fn accept_options_of_verb(request: &Request) -> Result<(), UsageError> {
 /// Refuses an option that no chosen subject accepts.
 fn require_relevant_options(request: &Request, subjects: &[Subject]) -> Result<(), UsageError> {
     type Accepts = fn(&Subject) -> bool;
-    let options: [(&str, bool, Accepts); 5] = [
+    let options: [(&str, bool, Accepts); 4] = [
         ("--target", !request.targets.is_empty(), |subject| {
             subject.per_target
         }),
@@ -443,9 +416,6 @@ fn require_relevant_options(request: &Request, subjects: &[Subject]) -> Result<(
         }),
         ("--filter", request.filter.is_some(), |subject| {
             subject.runs_cases
-        }),
-        ("--host", !request.hosts.is_empty(), |subject| {
-            subject.per_host
         }),
     ];
     for (option, given, accepts) in options {
@@ -482,14 +452,13 @@ fn unknown(kind: &str, value: &str, known: &[String]) -> UsageError {
 /// The job as a command that runs it alone: the verb, the subject, and the options of the job
 /// that the command line takes. The profile appears only when the request chose it.
 fn describe(job: &Job, profile: Option<Profile>) -> String {
-    use executing::Verb::{Bench, Build, Check, Fix, Run, Switch};
+    use executing::Verb::{Bench, Build, Check, Fix, Run};
     let verb = match job.verb {
         Build => "build",
         Run => "run",
         Check => "check",
         Fix => "fix",
         Bench => "bench",
-        Switch => "switch",
     };
     let mut words = vec![verb.to_owned(), job.subject.clone()];
     let mut option = |name: &str, value: Option<&str>| {
@@ -498,12 +467,11 @@ fn describe(job: &Job, profile: Option<Profile>) -> String {
         }
     };
     option("--target", job.target.as_deref());
-    // The binary of run names its package; the host of switch is its subject.
+    // The binary of run names its package.
     option(
         "--package",
         job.package.as_deref().filter(|_| job.verb != Run),
     );
-    option("--host", job.host.as_deref().filter(|_| job.verb != Switch));
     option(
         "--profile",
         profile.filter(|_| job.profile.is_some()).map(profile_name),

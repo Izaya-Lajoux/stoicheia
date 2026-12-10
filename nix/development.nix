@@ -2,7 +2,6 @@
 # run, and the commands that documentation/README.md lists. Nothing here builds the project:
 # the toolchain of toolchain/ runs the tools in this shell.
 {
-  config,
   lib,
   pkgs,
   inputs,
@@ -18,18 +17,17 @@ let
     "check"
     "fix"
     "bench"
-    "switch"
   ];
 
   width = lib.foldl' lib.max 0 (map lib.stringLength verbs);
 
-  # The machine itself, then each target of rust-toolchain.toml.
+  # The machine itself, then each target of rust-toolchain.toml, which lists none today:
+  # https://rust-lang.github.io/rustup/overrides.html#the-toolchain-file
   hostTarget = pkgs.stdenv.hostPlatform.rust.rustcTarget;
-  targets = [ hostTarget ] ++ (lib.importTOML (root + "/rust-toolchain.toml")).toolchain.targets;
-
-  # The C toolchain that links for Windows, as the example of crane takes it:
-  # https://crane.dev/examples/cross-windows.html
-  windows = pkgs.pkgsCross.mingw-msvcrt-x86_64;
+  targets = [
+    hostTarget
+  ]
+  ++ (lib.importTOML (root + "/rust-toolchain.toml")).toolchain.targets or [ ];
 in
 {
   # require_version in devenv.yaml already stops a devenv of another version. This warning compares
@@ -40,7 +38,7 @@ in
   languages.rust = {
     enable = true;
     toolchainFile = ../rust-toolchain.toml;
-    # The linker of nixpkgs, as the C toolchain for Windows also is.
+    # The linker of nixpkgs.
     clangLinker.enable = false;
   };
 
@@ -68,26 +66,15 @@ in
     pkgs.treefmt
     pkgs.typos
     pkgs.zizmor
-    windows.stdenv.cc
   ];
 
   env = {
-    # Cargo links for Windows with MinGW, and runs its tests and binaries under Wine:
-    # https://doc.rust-lang.org/cargo/reference/config.html#targettriplelinker
-    CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = "${windows.stdenv.cc.targetPrefix}cc";
-    # The standard library of Rust links libpthread, which MinGW leaves out.
-    CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS = "-L native=${windows.windows.pthreads}/lib";
-    CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUNNER = lib.getExe' pkgs.wine64 "wine";
-    # Without this, Wine logs every device that it lacks.
-    WINEDEBUG = "-all";
-
     # The advisory database that devenv.lock pins, for `check dependencies.advisories`.
     ADVISORY_DATABASE = inputs.advisory-db;
 
     # What the toolchain accepts, from the declarations rather than a list kept by hand.
     TOOLCHAIN_TARGETS = lib.concatStringsSep " " targets;
     TOOLCHAIN_HOST_TARGET = hostTarget;
-    TOOLCHAIN_HOSTS = lib.concatStringsSep " " (lib.attrNames config.machines);
   };
 
   # The Git hooks, which the shell installs on entry: https://devenv.sh/git-hooks/

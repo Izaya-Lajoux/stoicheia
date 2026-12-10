@@ -15,15 +15,13 @@ use toolchain_driving_port_for_operating_repository::{
 enum Command {
     /// Builds artifacts, and prints the path of each one.
     Build {
-        /// binaries (the default), documentation, hosts or licenses.
+        /// binaries (the default), documentation or licenses.
         #[arg(value_name = "ARTIFACT")]
         artifacts: Vec<String>,
         #[command(flatten)]
         targets: Targets,
         #[command(flatten)]
         packages: Packages,
-        #[command(flatten)]
-        hosts: Hosts,
         /// release by default.
         #[arg(long, value_enum)]
         profile: Option<ProfileName>,
@@ -50,8 +48,6 @@ enum Command {
         targets: Targets,
         #[command(flatten)]
         packages: Packages,
-        #[command(flatten)]
-        hosts: Hosts,
         /// dev by default.
         #[arg(long, value_enum)]
         profile: Option<ProfileName>,
@@ -90,13 +86,11 @@ enum Command {
         #[arg(long, value_name = "NAME")]
         baseline: Option<String>,
     },
-    /// Builds a host, and activates it on the machine itself.
-    Switch { host: String },
 }
 
 #[derive(Debug, Args)]
 struct Targets {
-    /// A target tuple, such as x86_64-pc-windows-gnu; all of them by default.
+    /// A target tuple, such as x86_64-unknown-linux-gnu; all of them by default.
     #[arg(id = "target", long = "target", value_name = "TUPLE")]
     values: Vec<String>,
 }
@@ -105,13 +99,6 @@ struct Targets {
 struct Packages {
     /// A package of the workspace; all of them by default.
     #[arg(id = "package", long = "package", value_name = "NAME")]
-    values: Vec<String>,
-}
-
-#[derive(Debug, Args)]
-struct Hosts {
-    /// A host of the repository; all of them by default.
-    #[arg(id = "host", long = "host", value_name = "NAME")]
     values: Vec<String>,
 }
 
@@ -144,13 +131,11 @@ impl From<Command> for Request {
                 artifacts,
                 targets,
                 packages,
-                hosts,
                 profile,
             } => Self {
                 subjects: artifacts,
                 targets: targets.values,
                 packages: packages.values,
-                hosts: hosts.values,
                 profile: profile.map(Profile::from),
                 ..Self::new(Verb::Build)
             },
@@ -170,14 +155,12 @@ impl From<Command> for Request {
                 checks,
                 targets,
                 packages,
-                hosts,
                 profile,
                 filter,
             } => Self {
                 subjects: checks,
                 targets: targets.values,
                 packages: packages.values,
-                hosts: hosts.values,
                 profile: profile.map(Profile::from),
                 filter: filter.pattern,
                 ..Self::new(Verb::Check)
@@ -210,10 +193,6 @@ impl From<Command> for Request {
                     .map(Baseline::Save)
                     .or(baseline.map(Baseline::Compare)),
                 ..Self::new(Verb::Bench)
-            },
-            Command::Switch { host } => Self {
-                subjects: vec![host],
-                ..Self::new(Verb::Switch)
             },
         }
     }

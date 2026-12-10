@@ -7,7 +7,7 @@ date: 2026-12-06
 
 ## Context and Problem Statement
 
-Khôra will be developed, checked and delivered for years,
+The project will be developed, checked and delivered for years,
 on machines that change:
 workstations, continuous integration, hosted workspaces.
 Neither the operating system nor the editor of a workstation is settled.
@@ -51,7 +51,7 @@ whatever state the machine starts from.
   which few developers know.
 - Bad, because Nix does not run natively on Windows,
   so a Windows workstation needs a Linux layer
-  ([ADR 0002](0002-host-the-linux-layer-on-windows-with-nixos-in-wsl.md)).
+  ([WSL](https://learn.microsoft.com/en-us/windows/wsl/install)).
 
 ### Confirmation
 

@@ -7,7 +7,7 @@ date: 2026-12-06
 
 ## Context and Problem Statement
 
-The game will grow into many crates with many dependencies.
+The project will grow into many crates with many dependencies.
 The package, its tests and Clippy all compile the code.
 If each of them also compiles every dependency again,
 build time grows with the dependencies,
@@ -16,7 +16,7 @@ Which builder turns the Rust code into Nix derivations?
 
 ## Decision Drivers
 
-- A change to the code of the game does not rebuild its dependencies.
+- A change to the code of the project does not rebuild its dependencies.
 - One definition serves the package and every check.
 - No generated file to keep in step with `Cargo.lock`.
 - The builder uses the toolchain that the toolchain file names
@@ -37,8 +37,8 @@ from `Cargo.lock` alone.
 
 ### Consequences
 
-- Good, because a change to the code of the game
-  rebuilds only the code of the game.
+- Good, because a change to the code of the project
+  rebuilds only the code of the project.
 - Good, because Clippy, tests, documentation and audits
   each have a function that takes the same arguments.
 - Good, because the development shell takes its toolchain
@@ -49,7 +49,7 @@ from `Cargo.lock` alone.
 
 ### Confirmation
 
-After a change to the code of the game alone,
+After a change to the code of the project alone,
 `nix flake check` builds no dependency derivation again.
 
 ## Pros and Cons of the Options

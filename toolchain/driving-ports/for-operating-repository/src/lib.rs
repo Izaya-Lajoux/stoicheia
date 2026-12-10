@@ -15,8 +15,6 @@ pub enum Verb {
     Fix,
     /// Measures benchmarks.
     Bench,
-    /// Builds a host and activates it.
-    Switch,
 }
 
 impl Verb {
@@ -28,7 +26,6 @@ impl Verb {
             Self::Check => "check",
             Self::Fix => "fix",
             Self::Bench => "bench",
-            Self::Switch => "switch",
         }
     }
 }
@@ -51,14 +48,12 @@ pub enum Baseline {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
     pub verb: Verb,
-    /// Artifacts, checks, benchmarks, a binary or a host, as the verb expects.
+    /// Artifacts, checks, benchmarks or a binary, as the verb expects.
     pub subjects: Vec<String>,
-    /// Target tuples, such as `x86_64-pc-windows-gnu`.
+    /// Target tuples, such as `x86_64-unknown-linux-gnu`.
     pub targets: Vec<String>,
     /// Packages of the workspace.
     pub packages: Vec<String>,
-    /// Hosts that the repository declares.
-    pub hosts: Vec<String>,
     pub profile: Option<Profile>,
     /// A pattern that the names of the cases to run contain.
     pub filter: Option<String>,
@@ -77,7 +72,6 @@ impl Request {
             subjects: Vec::new(),
             targets: Vec::new(),
             packages: Vec::new(),
-            hosts: Vec::new(),
             profile: None,
             filter: None,
             baseline: None,
