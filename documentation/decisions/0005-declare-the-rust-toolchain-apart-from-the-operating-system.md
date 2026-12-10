@@ -44,7 +44,7 @@ and a change needs no hash.
 - Good, because one file chooses the toolchain
   of the development shell, the package and the formatters.
 - Good, because the same file declares components and targets,
-  such as a Windows target.
+  such as the platform of another operating system.
 - Bad, because the toolchain comes from the distribution server
   of the Rust project, not from the Nix binary cache:
   each machine downloads each toolchain once.

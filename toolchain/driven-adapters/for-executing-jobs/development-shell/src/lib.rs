@@ -1,6 +1,6 @@
 //! Executes jobs with the tools that the development shell provides: Cargo and the tools of
 //! each check, on the files of the repository.
-//! nix/development.nix provides each tool, and the linker and the runner for Windows.
+//! nix/development.nix provides each tool.
 //! What the tools print becomes the log of the job; a program that run or bench starts prints
 //! to the terminal itself.
 

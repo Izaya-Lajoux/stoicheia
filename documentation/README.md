@@ -28,7 +28,7 @@ declares the development shell in [`nix/`](../nix).
 | `devenv shell` | Starts the development shell without direnv. |
 | `menu` | Lists the commands of the toolchain, `build` to `bench`, with their descriptions. |
 | `build [ARTIFACT…] [--target TUPLE]… [--package NAME]… [--profile PROFILE]` | Builds artifacts and prints one path per line: `binaries` (the default) with Cargo, `documentation` with `cargo doc`, `licenses` with cargo-about. In `release` by default. |
-| `run BINARY [--target TUPLE] [--profile PROFILE] [-- ARGUMENTS…]` | Builds a binary of the workspace and runs it with `cargo run`, for the machine itself by default; for Windows, under Wine. In `dev` by default. |
+| `run BINARY [--target TUPLE] [--profile PROFILE] [-- ARGUMENTS…]` | Builds a binary of the workspace and runs it with `cargo run`, for the machine itself by default. In `dev` by default. |
 | `check [CHECK…] [--target TUPLE]… [--package NAME]… [--profile PROFILE] [--filter PATTERN]` | Runs the checks of the table below, all of them by default, to the end, and reports each one. |
 | `fix [CHECK…] [--target TUPLE]… [--package NAME]… [--allow-dirty]` | Applies the fix of each check named that has one, then runs those checks again. Refuses a repository with uncommitted changes, unless `--allow-dirty`. |
 | `bench [BENCHMARK…] [--target TUPLE] [--package NAME]… [--filter PATTERN] [--save-baseline NAME \| --baseline NAME]` | Measures the benchmarks of the workspace, in Cargo's `bench` profile. |
@@ -37,12 +37,12 @@ declares the development shell in [`nix/`](../nix).
 A name of the form `group.member` chooses a subject;
 the name of a group chooses all of its members.
 An option splits the subjects that depend on it into one job each:
-`--target` takes `x86_64-unknown-linux-gnu` or `x86_64-pc-windows-gnu`,
+`--target` takes the machine itself and each target
+that [`rust-toolchain.toml`](../rust-toolchain.toml) lists,
 all of them by default.
 An option that no subject chosen accepts is an error.
 Each job runs its tool in the development shell,
-on the files of the repository; Cargo links for Windows
-with MinGW and runs its tests under Wine.
+on the files of the repository.
 The exit code is 0 when every job succeeds, 1 when one fails,
 2 for a wrong argument, or when the toolchain cannot read the repository,
 such as outside the development shell.
@@ -70,7 +70,7 @@ The artifacts leave out the packages of `toolchain`.
 | `dependencies.bans`, `.licenses`, `.sources` | cargo-deny, as [`deny.toml`](../deny.toml) sets | | |
 | `dependencies.unused` | cargo-machete | | removes them from `Cargo.toml` |
 | `documents.links` | lychee, offline, as [`lychee.toml`](../lychee.toml) sets | | |
-| `tests.unit`, `.integration` | cargo-nextest, under Wine for Windows | target | |
+| `tests.unit`, `.integration` | cargo-nextest | target | |
 | `tests.documentation` | `cargo test --doc`, which nextest does not run | target | |
 
 Each command of the development shell prints its usage with `--help`
@@ -104,7 +104,6 @@ Dependabot proposes the updates of the crates and the actions,
 as [`dependabot.yml`](../.github/dependabot.yml) sets.
 See [ADR 0005](decisions/0005-declare-the-rust-toolchain-apart-from-the-operating-system.md),
 [ADR 0008](decisions/0008-build-with-a-dated-nightly-rust-toolchain.md),
-[ADR 0009](decisions/0009-cross-compile-the-game-for-windows-from-linux.md),
 [ADR 0011](decisions/0011-declare-the-development-shell-with-the-modules-of-devenv.md),
 [ADR 0012](decisions/0012-load-the-development-shell-of-devenv-with-direnv.md)
 and [ADR 0013](decisions/0013-build-and-check-with-a-toolchain-written-in-rust.md).

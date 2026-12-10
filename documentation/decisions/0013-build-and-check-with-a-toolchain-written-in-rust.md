@@ -101,11 +101,6 @@ and the tests of `toolchain/` cover its rules.
 
 This decision supersedes
 [ADR 0007](0007-build-the-rust-code-with-crane.md).
-[ADR 0009](0009-cross-compile-the-game-for-windows-from-linux.md)
-keeps its target:
-Cargo cross-compiles the game for Windows
-with the linker of MinGW-w64 that the development shell provides,
-and runs its tests under Wine.
 
 Revisit if the results of the workstation
 and of continuous integration diverge,

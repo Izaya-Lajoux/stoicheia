@@ -50,7 +50,7 @@ pub struct Request {
     pub verb: Verb,
     /// Artifacts, checks, benchmarks or a binary, as the verb expects.
     pub subjects: Vec<String>,
-    /// Target tuples, such as `x86_64-pc-windows-gnu`.
+    /// Target tuples, such as `x86_64-unknown-linux-gnu`.
     pub targets: Vec<String>,
     /// Packages of the workspace.
     pub packages: Vec<String>,

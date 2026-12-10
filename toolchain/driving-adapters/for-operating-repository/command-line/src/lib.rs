@@ -90,7 +90,7 @@ enum Command {
 
 #[derive(Debug, Args)]
 struct Targets {
-    /// A target tuple, such as x86_64-pc-windows-gnu; all of them by default.
+    /// A target tuple, such as x86_64-unknown-linux-gnu; all of them by default.
     #[arg(id = "target", long = "target", value_name = "TUPLE")]
     values: Vec<String>,
 }
