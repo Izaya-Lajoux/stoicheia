@@ -2,5 +2,19 @@
 # `check lints.spelling` runs typos on the files that Git tracks.
 
 [files]
-# The content of the document is in French, and typos knows only English.
-extend-exclude = ["content/"]
+# The content of the document is in French, and typos knows only English;
+# so is the inventory of the content, which records its text.
+extend-exclude = ["content/", "*.inventory"]
+
+# French words of the rules of the content, of their tests,
+# and of the names of the scripts that the rules come from.
+[default.extend-words]
+candidat = "candidat"
+classe = "classe"
+composant = "composant"
+controles = "controles"
+espace = "espace"
+formes = "formes"
+mesures = "mesures"
+moteur = "moteur"
+toi = "toi"

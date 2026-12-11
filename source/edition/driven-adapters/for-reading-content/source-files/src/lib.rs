@@ -4,7 +4,7 @@
 mod inline;
 mod parser;
 
-use edition_driven_port_for_reading_content::{Document, ForReadingContent, ReadingError};
+use edition_driven_port_for_reading_content::{Document, ForReadingContent, Place, ReadingError};
 use std::path::PathBuf;
 
 /// Which of the lines marked `@edition <mark>:` the reader keeps; it drops those of the other mark.
@@ -30,16 +30,14 @@ const MARKS: [&str; 2] = [Variant::Text.mark(), Variant::Layout.mark()];
 /// A line of a file, with the place it comes from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Line {
-    file: String,
-    number: usize,
+    place: Place,
     text: String,
 }
 
 impl Line {
     fn error(&self, message: impl Into<String>) -> ReadingError {
         ReadingError {
-            file: self.file.clone(),
-            line: self.number,
+            place: self.place.clone(),
             message: message.into(),
         }
     }
@@ -63,8 +61,10 @@ impl SourceFiles {
     /// The lines of every file, without those that belong to the other variant.
     fn lines(&self) -> Result<Vec<Line>, ReadingError> {
         let whole = |path: &std::path::Path, error: std::io::Error| ReadingError {
-            file: path.display().to_string(),
-            line: 0,
+            place: Place {
+                file: path.display().to_string(),
+                line: 0,
+            },
             message: error.to_string(),
         };
         let mut files = Vec::new();
@@ -90,8 +90,10 @@ impl SourceFiles {
                 .into_owned();
             for (index, text) in text.lines().enumerate() {
                 let line = Line {
-                    file: file.clone(),
-                    number: index + 1,
+                    place: Place {
+                        file: file.clone(),
+                        line: index + 1,
+                    },
                     text: text.to_owned(),
                 };
                 if let Some(kept) = self.keep(line)? {

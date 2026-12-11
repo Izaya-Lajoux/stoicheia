@@ -1,4 +1,5 @@
-//! The marks inside a line: `code`, $formula$, **strong**, *emphasis* and [[cross-reference]].
+//! The marks inside a line: `code`, $formula$, **strong**, *emphasis*, [[cross-reference]],
+//! <https://link> and {{MEASURE}}.
 
 use edition_driven_port_for_reading_content::Inline;
 
@@ -45,6 +46,30 @@ fn piece_at(source: &str, position: usize) -> Option<(Inline, usize)> {
         let (content, after) = enclosed(body, "*")?;
         return Some((Inline::Emphasis(inline(content)), position + 1 + after));
     }
+    // An autolink of CommonMark, for the web alone: https://spec.commonmark.org/0.31.2/#autolinks
+    if let Some(body) = rest.strip_prefix('<')
+        && (body.starts_with("https://") || body.starts_with("http://"))
+    {
+        let length = body.find(['>', ' ', '<'])?;
+        if body[length..].starts_with('>') {
+            return Some((
+                Inline::Link(body[..length].to_owned()),
+                position + 1 + length + 1,
+            ));
+        }
+    }
+    if let Some(body) = rest.strip_prefix("{{") {
+        let length = body
+            .bytes()
+            .take_while(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || *byte == b'_')
+            .count();
+        if length > 0 && body[length..].starts_with("}}") {
+            return Some((
+                Inline::Measure(body[..length].to_owned()),
+                position + 2 + length + 2,
+            ));
+        }
+    }
     if let Some(body) = rest.strip_prefix("[[") {
         let length = body
             .bytes()
@@ -90,6 +115,20 @@ mod tests {
                 Inline::Emphasis(vec![text("e")]),
                 text(" "),
                 Inline::CrossReference("f-1".to_owned()),
+                text("."),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_link_and_a_measure_give_their_pieces() {
+        assert_eq!(
+            inline("See <https://example.org/a>, {{R_COUNT}}."),
+            vec![
+                text("See "),
+                Inline::Link("https://example.org/a".to_owned()),
+                text(", "),
+                Inline::Measure("R_COUNT".to_owned()),
                 text("."),
             ]
         );
