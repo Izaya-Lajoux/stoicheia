@@ -2,9 +2,10 @@
 //! Each list comes from the checks of the program that produced the document before this one;
 //! `documentation/reference/content-checks.md` traces each of them.
 
+use super::decisions::{self, GENERATED};
 use super::words::{Form, piece, start, word, words};
 use super::{REFERENCES, Text, for_each_inline, plain_text, prose, tables, texts};
-use edition_driven_port_for_reading_content::{Document, Inline, Place};
+use edition_driven_port_for_reading_content::{Block, Document, Inline, Place};
 use edition_driving_port_for_inspecting_content::{self as port, Breach, Finding};
 use std::collections::BTreeSet;
 use std::ops::Range;
@@ -143,6 +144,9 @@ const BEFORE_A_DATE: [&str; 11] = [
 /// What, standing just before a year, makes it a number rather than a date: « RFC 2119 ».
 const BEFORE_A_NUMBER: [&str; 3] = ["RFC", "proposition", ":"];
 
+/// The computed blocks that draw a figure: the map of the decisions draws its matrix.
+const DRAWN_BY_GENERATED: [(&str, &str); 1] = [("carte", "decisions")];
+
 /// The bodies whose references are named by a number, not by an author and a year.
 const NUMBERED_REFERENCES: [&str; 3] = ["ISO", "RFC", "BCP"];
 
@@ -197,7 +201,57 @@ pub fn findings(document: &Document) -> Vec<Finding> {
         }
     }
     citations(document, &texts, &mut found);
+    figures(document, &mut found);
+    decisions::findings(document, &mut found);
     findings
+}
+
+/// Each call names a figure, and each figure is called, by a call or by the block that draws it.
+/// Each block to compute is one that an edition computes.
+fn figures(document: &Document, found: &mut impl FnMut(&Place, Breach)) {
+    let mut called = BTreeSet::new();
+    for section in document.sections() {
+        for_each_block(&section.blocks, &mut |block| match block {
+            Block::Figure { name, place } => {
+                called.insert(name.as_str());
+                if !document.figures.iter().any(|figure| &figure.name == name) {
+                    found(place, Breach::UnknownFigure { name: name.clone() });
+                }
+            }
+            Block::Generated { name, place } => {
+                if !GENERATED.contains(&name.as_str()) {
+                    found(place, Breach::UnknownGenerated { name: name.clone() });
+                }
+                if let Some((_, figure)) = DRAWN_BY_GENERATED
+                    .iter()
+                    .find(|(generated, _)| generated == name)
+                {
+                    called.insert(figure);
+                }
+            }
+            _ => {}
+        });
+    }
+    for figure in &document.figures {
+        if !called.contains(figure.name.as_str()) {
+            found(
+                &figure.data_place,
+                Breach::UncalledFigure {
+                    name: figure.name.clone(),
+                },
+            );
+        }
+    }
+}
+
+/// Each block and the blocks inside it.
+fn for_each_block<'block>(blocks: &'block [Block], visit: &mut dyn FnMut(&'block Block)) {
+    for block in blocks {
+        visit(block);
+        if let Block::Framed { blocks: inner, .. } = block {
+            for_each_block(inner, visit);
+        }
+    }
 }
 
 /// What the words of one text break.

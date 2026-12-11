@@ -81,6 +81,7 @@ name = "edition-driven-adapter-for-reading-content-source-files"
 version = "0.1.0"
 dependencies = [
  "edition-driven-port-for-reading-content",
+ "serde_json",
 ]
 
 [[package]]

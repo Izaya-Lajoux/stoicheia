@@ -398,3 +398,126 @@ fn a_row_removed_since_the_record_is_lost() {
     );
     assert!(comparison.added.is_empty());
 }
+
+fn figure(name: &str) -> reading::Figure {
+    reading::Figure {
+        name: name.to_owned(),
+        caption: text("Une légende."),
+        caption_place: place(1),
+        data: reading::FigureData::Text(text("Un texte.")),
+        data_place: reading::Place {
+            file: format!("figures/{name}.json"),
+            line: 0,
+        },
+    }
+}
+
+#[test]
+fn a_call_of_a_missing_figure_and_a_figure_never_called_are_findings() {
+    let mut document = document(vec![section(
+        "texte",
+        vec![
+            Block::Figure {
+                name: "missing".to_owned(),
+                place: place(5),
+            },
+            Block::Generated {
+                name: "carte".to_owned(),
+                place: place(6),
+            },
+        ],
+    )]);
+    document.figures = vec![figure("decisions"), figure("alone")];
+    assert_eq!(
+        inspect(document).findings,
+        vec![
+            finding(
+                5,
+                Breach::UnknownFigure {
+                    name: "missing".to_owned(),
+                }
+            ),
+            Finding {
+                place: Place {
+                    file: "figures/alone.json".to_owned(),
+                    line: 0,
+                },
+                breach: Breach::UncalledFigure {
+                    name: "alone".to_owned(),
+                },
+            },
+        ]
+    );
+}
+
+#[test]
+fn a_block_that_no_edition_computes_is_a_finding() {
+    let document = document(vec![section(
+        "texte",
+        vec![Block::Generated {
+            name: "inconnu".to_owned(),
+            place: place(4),
+        }],
+    )]);
+    assert_eq!(
+        inspect(document).findings,
+        vec![finding(
+            4,
+            Breach::UnknownGenerated {
+                name: "inconnu".to_owned(),
+            }
+        )]
+    );
+}
+
+fn decision(line: usize, title: &str, verdict: &str, induced: &str) -> Block {
+    Block::Entry(reading::Entry {
+        title: text(title),
+        path: Vec::new(),
+        verdict: verdict.to_owned(),
+        rubrics: vec![reading::Rubric {
+            name: "Problèmes induits".to_owned(),
+            text: text(induced),
+            place: place(line + 1),
+        }],
+        place: place(line),
+    })
+}
+
+#[test]
+fn a_decision_without_default_and_a_link_to_no_decision_are_findings() {
+    let document = document(vec![section(
+        "decisions",
+        vec![
+            decision(
+                10,
+                "D1 · Le déploiement",
+                "par défaut : un processus",
+                "D2 reçoit le coût.",
+            ),
+            decision(
+                20,
+                "D2 · Les frontières",
+                "un module",
+                "D14 devient indispensable.",
+            ),
+        ],
+    )]);
+    assert_eq!(
+        inspect(document).findings,
+        vec![
+            finding(
+                20,
+                Breach::DecisionWithoutDefault {
+                    identifier: "D2".to_owned(),
+                }
+            ),
+            finding(
+                21,
+                Breach::UnknownDecision {
+                    target: "D14".to_owned(),
+                }
+            ),
+        ]
+    );
+}

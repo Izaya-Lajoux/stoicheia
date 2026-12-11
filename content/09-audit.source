@@ -83,8 +83,7 @@ Les cinq méta-critères, appliqués à la grille, ne trouvent aucun échec. Cha
 
 @page audit-controles | Audit | Ce qui est vérifié, et comment | Des contrôles par outil : pour chacun, son moyen et la mesure obtenue
 
-@edition texte: Chaque contrôle porte sur ce fichier, tel qu’il est produit à partir de ses fichiers sources.
-@edition mise-en-page: Le document existe en deux fichiers, produits à partir des mêmes fichiers sources : un fichier texte, qui en porte tout le fond sans mise en page, et ce fichier imprimable. Les sept premiers contrôles portent sur le fichier texte, les sept suivants sur le fichier imprimable.
+Le document existe en deux fichiers, produits à partir des mêmes fichiers sources : un fichier texte, qui en porte tout le fond sans mise en page, et ce fichier imprimable. Les sept premiers contrôles portent sur le fichier texte, les sept suivants sur le fichier imprimable.
 
 @cols 0.16 0.44 0.4
 | Contrôle | Moyen | Résultat |
@@ -95,13 +94,13 @@ Les cinq méta-critères, appliqués à la grille, ne trouvent aucun échec. Cha
 | Formules | Chaque formule est analysée par deux outils de rendu. | {{R_FORMULES}} |
 | Tableaux | Chaque ligne a le nombre de colonnes de son en-tête. | {{R_TABLEAUX}} |
 | Matrice des décisions | Recalculée à partir des fiches à chaque production du fichier. | {{R_MATRICE}} |
-@edition mise-en-page: | Taille des caractères | Chaque caractère du fichier imprimable est mesuré. Plancher : une hauteur d’x de 1,2 millimètre ; 1 millimètre pour un indice de formule. | {{P_TAILLES}} |
-@edition mise-en-page: | Zone imprimable | Aucun signe ni aucun trait à moins de 10 millimètres du bord de la feuille. | {{P_MARGES}} |
-@edition mise-en-page: | Blocs d’un seul tenant | Aucune entrée, aucune fiche, aucune figure ni aucune ligne de tableau ne passe d’une page à la suivante ; un tableau ne se coupe qu’entre deux lignes, et aucune de ses pages n’en porte une seule. | {{P_INSECABLES}} |
-@edition mise-en-page: | Fidélité aux fichiers sources | Le texte du fichier imprimable est comparé, dans l’ordre, à celui des fichiers sources ; ce qu’il porte en plus ne peut être que formules, dessins, en-têtes de tableau répétés, marques de liste, points de conduite et numéros de page. | {{P_TEXTE}} |
-@edition mise-en-page: | Longueur de la ligne | Les signes de chaque ligne pleine du texte courant sont comptés, espaces comprises ; la médiane ne dépasse pas 80. | {{P_LIGNE}} |
-@edition mise-en-page: | Couleurs | Chaque couleur de texte tient 4,5 pour 1 sur le blanc, chaque couleur de trait 3 pour 1 ; chaque lettre et chaque chiffre tient 4,5 pour 1 sur le fond qui le porte. | {{P_COULEURS}} |
-@edition mise-en-page: | En-tête et pied | L’en-tête de chaque page, hors la couverture, nomme son chapitre et la première section qui s’y ouvre, sinon celle qui s’y poursuit ; à l’ouverture d’un chapitre, sa première section ; le pied donne la page sur le total et la page des trois repères ; aucune page n’est vide. | {{P_NAVIGATION}} |
+| Taille des caractères | Chaque caractère du fichier imprimable est mesuré. Plancher : une hauteur d’x de 1,2 millimètre ; 1 millimètre pour un indice de formule. | {{P_TAILLES}} |
+| Zone imprimable | Aucun signe ni aucun trait à moins de 10 millimètres du bord de la feuille. | {{P_MARGES}} |
+| Blocs d’un seul tenant | Aucune entrée, aucune fiche, aucune figure ni aucune ligne de tableau ne passe d’une page à la suivante ; un tableau ne se coupe qu’entre deux lignes, et aucune de ses pages n’en porte une seule. | {{P_INSECABLES}} |
+| Fidélité aux fichiers sources | Le texte du fichier imprimable est comparé, dans l’ordre, à celui des fichiers sources ; ce qu’il porte en plus ne peut être que formules, dessins, en-têtes de tableau répétés, marques de liste, points de conduite et numéros de page. | {{P_TEXTE}} |
+| Longueur de la ligne | Les signes de chaque ligne pleine du texte courant sont comptés, espaces comprises ; la médiane ne dépasse pas 80. | {{P_LIGNE}} |
+| Couleurs | Chaque couleur de texte tient 4,5 pour 1 sur le blanc, chaque couleur de trait 3 pour 1 ; chaque lettre et chaque chiffre tient 4,5 pour 1 sur le fond qui le porte. | {{P_COULEURS}} |
+| En-tête et pied | L’en-tête de chaque page, hors la couverture, nomme son chapitre et la première section qui s’y ouvre, sinon celle qui s’y poursuit ; à l’ouverture d’un chapitre, sa première section ; le pied donne la page sur le total et la page des trois repères ; aucune page n’est vide. | {{P_NAVIGATION}} |
 
 @page audit-limites | Audit | Ce qui reste ouvert | Chaque limite, ce qu’elle laisse ouvert, et comment la lever
 
@@ -116,6 +115,5 @@ Les cinq méta-critères, appliqués à la grille, ne trouvent aucun échec. Cha
 | Une seule grille | Ce que la grille ne mesure pas échappe à l’audit [[audit-criteres]]. | Une lecture sans grille, par quelqu’un qui applique la méthode à un dépôt. |
 | La liste exclue | La liste du vocabulaire exclu est tenue hors du document, pour qu’il n’en contienne aucun mot ; le lecteur qui n’a que le document ne peut pas refaire ce contrôle. | La joindre au document quand on transmet l’audit. |
 | Les seuils | Le seuil nul convient à un document de cette taille ; sur un corpus plus grand, il deviendrait une cible et non une mesure. | Garder le seuil nul pour les interdits, et échantillonner pour le reste. |
-@edition texte: | La mise en page | Ce fichier est un texte sans mise en page. | Le fichier imprimable. |
-@edition mise-en-page: | Le tirage | Le fichier imprimable, de {{P_PAGES}}, est contrôlé par outil et relu à l’écran ; il n’a pas été tiré sur papier. | Un tirage au format A4, relu page par page. |
+| Le tirage | Le fichier imprimable, de {{P_PAGES}}, est contrôlé par outil et relu à l’écran ; il n’a pas été tiré sur papier. | Un tirage au format A4, relu page par page. |
 

@@ -39,8 +39,10 @@ The rules live in
 [`domain/rules.rs`](../../source/edition/application/src/domain/rules.rs)
 of the application, with their lists.
 They read the words of each text,
+the captions and the texts of the figures included,
 without its code, formulas, cross-references, links and measures.
 The names of a tree count as code.
+A finding in the data of a figure names its file, at line 0.
 
 | Check | Before | Now |
 | --- | --- | --- |
@@ -57,6 +59,10 @@ The names of a tree count as code.
 | Block of code | Fence of three backticks in the Markdown file | Replaced: the reader refuses a fenced line, since the model has no block of code. |
 | Row with a wrong number of cells | `produire-readme.py` and the Markdown file | Replaced: the reader refuses the row, with its line. |
 | Counts | `comptes` of `verifier-readme.py` | Replaced: the counts of `inspect`. |
+| Figure never called | `produire-pdf.py` stops on it | Ported: a figure is called by `@figure`, or drawn by the computed block that needs it. |
+| Call of a missing figure | The production stops | Ported as a finding at the call. |
+| Link to a missing decision | `assert` in `decisions.py` | Ported: the finding is at the rubric that names it. A decision without its default choice is a finding too. |
+| Block to compute that no edition knows | `GENERES` of `decisions.py` | Ported. |
 | Loss of content | None | New: the inventory and `compare`. |
 
 ## Not yet ported
@@ -64,7 +70,7 @@ The names of a tree count as code.
 | Check | Before | Reason |
 | --- | --- | --- |
 | Formulas | KaTeX and the LaTeX chain | Belongs to the edition that renders them, in PDF. |
-| Figures and the matrix of decisions | Rows of the figures, links between decisions | The program does not read the figures and the computed blocks yet. |
+| Rows of the figures | Rows of the tables that render a figure | Belongs to the edition that renders them: the reader keeps the data of a figure as texts and numbers. |
 | Measures written into the text | `mesures.json`, read back by the next production | The measures `{{…}}` are a remnant of the form, to take out of the content. |
 | Checks of the printable file | `verifier-pdf.py` | No PDF edition exists yet. |
 

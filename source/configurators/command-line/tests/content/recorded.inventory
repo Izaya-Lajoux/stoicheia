@@ -2,14 +2,387 @@ sentence: Du composant au port
 sentence: Une architecture de référence pour le monolithe modulaire : un crible pour classer, un gabarit hexagonal pour ranger, une étude de cas pour éprouver
 sentence: Document de méthode
 sentence: Comment décider de la forme d’un morceau de logiciel, parmi six : module, adapter, configurator, bibliothèque technique, shared kernel ou policy ; où le placer dans une architecture Ports & Adapters ; quelles règles le gardent à sa place ; quelles décisions tiennent l’ensemble, et quand en changer ; et ce que donne la méthode, appliquée de bout en bout à une simulation gravitationnelle à N corps.
-sentence: Neuf chapitres : {chapitres}.
-sentence: {termes} termes fixés, dont {entrees} par une entrée raisonnée ; {decisions} décisions et leurs {liens} liens ; onze règles ; quatre conséquences démontrées ; {references} références, dont {relues} relues en entier.
+sentence: Neuf chapitres : {{CHAPITRES}}.
+sentence: {{TERMES}} termes fixés, dont {{ENTREES}} par une entrée raisonnée ; {{DECISIONS}} décisions et leurs {{LIENS}} liens ; onze règles ; quatre conséquences démontrées ; {{REFERENCES}} références, dont {{RELUES}} relues en entier.
 sentence: Sans code : arbres, tableaux et formules.
-sentence: **Fichier texte.** Ce fichier porte tout le fond du document, sans mise en page.
-sentence: Les infographies y sont rendues par leur contenu, en tableaux et en phrases ; les arbres, en listes emboîtées.
 row: sommaire | Carte du document
 row: aide | Aide-mémoire
 row: table-des-termes | Table des termes
+sentence: Le cas instancié.
+sentence: Deux modules, six ports, onze adapters dont un connecteur ; les flèches sont des dépendances.
+sentence: Le connecteur réalise le port des images de la simulation en appelant le driving port de l’analyse orbitale.
+row: case/bas/0/nom | `shared-kernel/`
+row: case/bas/0/texte | instant, état d’un corps, image, unités
+row: case/bas/1/nom | `technical-libraries/vector-algebra/`
+row: case/bas/1/texte |
+row: case/modules/0/application | état des corps, diagnostics
+row: case/modules/0/nom | `simulation/`
+row: case/modules/0/policies | forces, intégrateur
+row: case/modules/0/ports/0/cote | driving
+row: case/modules/0/ports/0/dependants/0/nom | `command-line`
+row: case/modules/0/ports/0/dependants/1/nom | `desktop-window`
+row: case/modules/0/ports/0/dependants/2/nom | `tests/` : scénarios 1 à 6
+row: case/modules/0/ports/0/dependants/2/role | harnais
+row: case/modules/0/ports/0/nom | `for-running-simulations`
+row: case/modules/0/ports/1/cote | driven
+row: case/modules/0/ports/1/dependants/0/nom | `comma-separated-values`
+row: case/modules/0/ports/1/dependants/1/nom | `test-double`
+row: case/modules/0/ports/1/nom | `for-reading-initial-conditions`
+row: case/modules/0/ports/2/cote | driven
+row: case/modules/0/ports/2/dependants/0/nom | `hierarchical-data-format`
+row: case/modules/0/ports/2/dependants/1/nom | `test-double`
+row: case/modules/0/ports/2/nom | `for-storing-snapshots`
+row: case/modules/0/ports/3/cote | driven
+row: case/modules/0/ports/3/dependants/0/nom | `comma-separated-values`
+row: case/modules/0/ports/3/dependants/1/nom | `test-double`
+row: case/modules/0/ports/3/dependants/2/nom | `orbital-analysis/` connecteur
+row: case/modules/0/ports/3/dependants/2/role | connecteur
+row: case/modules/0/ports/3/nom | `for-publishing-frames`
+row: case/modules/0/sorte | module du core domain
+row: case/modules/1/application | éléments osculateurs
+row: case/modules/1/nom | `orbital-analysis/`
+row: case/modules/1/policies |
+row: case/modules/1/ports/0/cote | driving
+row: case/modules/1/ports/0/dependants/0/nom | `tests/` : scénarios 7 et 8
+row: case/modules/1/ports/0/dependants/0/role | harnais
+row: case/modules/1/ports/0/dependants/1/nom | le connecteur de la simulation, qui appelle le driving port de l’analyse
+row: case/modules/1/ports/0/dependants/1/role | appel du connecteur
+row: case/modules/1/ports/0/nom | `for-analysing-orbits`
+row: case/modules/1/ports/1/cote | driven
+row: case/modules/1/ports/1/dependants/0/nom | `comma-separated-values`
+row: case/modules/1/ports/1/dependants/1/nom | `test-double`
+row: case/modules/1/ports/1/nom | `for-publishing-elements`
+row: case/modules/1/sorte | module d’un supporting subdomain
+row: case/sous_le_bas | Lus par les deux modules ; le shared kernel, aussi par les ports et les adapters.
+sentence: Les deux couplages prédits du cas, sur l’axe du couplage.
+sentence: L’analyse reste sous le seuil : elle est orthogonale à l’intégration.
+sentence: Les diagnostics le dépassent : ils fusionnent avec l’intégration.
+row: case-coupling/au_dessus | non orthogonaux : on les fusionne
+row: case-coupling/colonnes/0 | Analyse
+row: case-coupling/colonnes/1 | Diagnostics
+row: case-coupling/libelle | {reference} et {colonne}
+row: case-coupling/oui | oui
+row: case-coupling/reference | Intégration
+row: case-coupling/section | cas-crible
+row: case-coupling/seuil | seuil $s = 0{,}3$
+row: case-coupling/sous_le_seuil | orthogonaux
+row: case-coupling/valeur_du_seuil | 0.3
+sentence: Le connecteur entre deux modules.
+sentence: Il réalise le driven port d’un module en appelant le driving port de l’autre ; il dépend de deux ports et du shared kernel, jamais d’une application, et le configurator décide de le brancher.
+row: connector/autre_module/nom | `<other-module>`
+row: connector/autre_module/port | `for-<driving-purpose>`
+row: connector/autre_module/texte | offre un service par un driving port
+row: connector/configurator/nom | configurator
+row: connector/configurator/texte | branche le connecteur, ou un test double, ou une technologie
+row: connector/connecteur/appelle | appelle
+row: connector/connecteur/chemin | `<module>/driven-adapters/for-<driven-purpose>/<other-module>/`
+row: connector/connecteur/nom | connecteur
+row: connector/connecteur/realise | réalise
+row: connector/entre_les_modules | ni l’un ni l’autre ne dépend de l’autre
+row: connector/module/nom | `<module>`
+row: connector/module/port | `for-<driven-purpose>`
+row: connector/module/texte | exprime un besoin par un driven port
+row: connector/trait_plein | dépendance
+sentence: Le couplage de changement.
+sentence: La part des versions qui touchent les deux composants, parmi celles qui touchent l’un ou l’autre ; au-dessus du seuil, les deux composants ne sont pas orthogonaux.
+row: coupling/au_dessus | non orthogonaux : on les fusionne
+row: coupling/commun | au numérateur : les versions qui touchent les deux
+row: coupling/ensemble_x | $V(X)$
+row: coupling/ensemble_y | $V(Y)$
+row: coupling/reunion | au dénominateur : les versions qui touchent l’un ou l’autre
+row: coupling/sens_de_un | toujours modifiés ensemble
+row: coupling/sens_de_zero | jamais modifiés ensemble
+row: coupling/seuil | seuil $s = 0{,}3$
+row: coupling/sous_le_seuil | orthogonalité non réfutée
+row: coupling/un | $c = 1$
+row: coupling/valeur_du_seuil | 0.3
+row: coupling/zero | $c = 0$
+sentence: La matrice des liens entre décisions.
+sentence: Une ligne crée, une colonne reçoit.
+row: decisions/coin | Crée ↓ · reçoit →
+row: decisions/signes/0/0 | ●
+row: decisions/signes/0/1 | le choix de la ligne crée un problème que la colonne reçoit
+row: decisions/signes/1/0 | ·
+row: decisions/signes/1/1 | aucun lien
+row: decisions/signes/2/0 | —
+row: decisions/signes/2/1 | la décision elle-même
+row: decisions/total_des_colonnes | Liens reçus
+row: decisions/total_des_lignes | Liens créés
+sentence: De la demande à la grille.
+sentence: À gauche, les exigences telles qu’on les énonce ; à droite, les critères qu’on peut décider.
+sentence: Un trait plein garde l’exigence ; un trait tireté la transforme.
+sentence: Chaque exigence mène à un critère au moins, et chaque critère vient d’une exigence au moins : la grille est couvrante.
+row: grid/criteres_de_document/0 | Citations et références
+row: grid/criteres_de_document/1 | Renvois
+row: grid/criteres_de_document/2 | Compilation propre
+row: grid/criteres_de_document/3 | Autonomie
+row: grid/criteres_de_document/4 | Ouverture
+row: grid/criteres_de_ligne/0 | Exactitude
+row: grid/criteres_de_ligne/1 | Source
+row: grid/criteres_de_ligne/2 | Notation
+row: grid/criteres_de_ligne/3 | Clarté
+row: grid/criteres_de_ligne/4 | Réfutation
+row: grid/criteres_de_ligne/5 | Cohérence
+row: grid/criteres_de_ligne/6 | Fidélité
+row: grid/criteres_de_ligne/7 | Un terme, un sens
+row: grid/criteres_de_ligne/8 | Glossaire
+row: grid/criteres_de_ligne/9 | Interdits
+row: grid/criteres_de_ligne/10 | Mise en page
+row: grid/exigences/0/nom | Qualité académique
+row: grid/exigences/0/transformee/0 | Exactitude
+row: grid/exigences/0/transformee/1 | Source
+row: grid/exigences/0/transformee/2 | Notation
+row: grid/exigences/0/transformee/3 | Clarté
+row: grid/exigences/1/gardee/0 | Exactitude
+row: grid/exigences/1/nom | Exactitude
+row: grid/exigences/2/gardee/0 | Source
+row: grid/exigences/2/gardee/1 | Notation
+row: grid/exigences/2/nom | Sources établies, rien d’inventé
+row: grid/exigences/2/transformee/0 | Citations et références
+row: grid/exigences/3/nom | Raisonnement critique
+row: grid/exigences/3/transformee/0 | Clarté
+row: grid/exigences/3/transformee/1 | Réfutation
+row: grid/exigences/4/gardee/0 | Cohérence
+row: grid/exigences/4/nom | Cohérence
+row: grid/exigences/4/transformee/0 | Fidélité
+row: grid/exigences/5/nom | Infographies
+row: grid/exigences/5/transformee/0 | Fidélité
+row: grid/exigences/5/transformee/1 | Renvois
+row: grid/exigences/6/gardee/0 | Un terme, un sens
+row: grid/exigences/6/nom | Un terme, un sens
+row: grid/exigences/7/gardee/0 | Glossaire
+row: grid/exigences/7/nom | Termes anglais traduits
+row: grid/exigences/8/nom | Sans abréviation
+row: grid/exigences/8/transformee/0 | Interdits
+row: grid/exigences/9/nom | Sans code
+row: grid/exigences/9/transformee/0 | Interdits
+row: grid/exigences/10/nom | Sans marque de provenance
+row: grid/exigences/10/transformee/0 | Interdits
+row: grid/exigences/11/nom | Sans vocabulaire d’un projet particulier
+row: grid/exigences/11/transformee/0 | Interdits
+row: grid/exigences/12/nom | Soin de la lecture et de la forme
+row: grid/exigences/12/transformee/0 | Mise en page
+row: grid/exigences/12/transformee/1 | Compilation propre
+row: grid/exigences/12/transformee/2 | Renvois
+row: grid/exigences/13/nom | Document autonome
+row: grid/exigences/13/transformee/0 | Autonomie
+row: grid/exigences/14/nom | S’ouvre sur sa réponse
+row: grid/exigences/14/transformee/0 | Ouverture
+row: grid/titre_des_criteres_de_document | Cinq critères de document
+row: grid/titre_des_criteres_de_ligne | Onze critères de ligne
+row: grid/titre_des_exigences | Quinze exigences, telles quelles
+row: grid/trait_plein | gardée, au plus précisée
+row: grid/trait_tirete | transformée : décomposée, fusionnée ou déplacée vers le document
+sentence: Un module dans le gabarit.
+sentence: L’application réalise ses driving ports et appelle ses driven ports ; les adapters traduisent vers les technologies et dépendent toujours d’un port ; le configurator les branche.
+sentence: En bas, le shared kernel et les bibliothèques techniques, à la racine du dépôt ; la policy, elle, vit dans l’application.
+row: hexagon/application/nom | `application/`
+row: hexagon/application/texte | l’intérieur d’un module ; organisation libre ; ne connaît ses acteurs qu’à travers ses ports
+row: hexagon/bas/0/nom | `shared-kernel/`
+row: hexagon/bas/0/texte | types partagés par accord
+row: hexagon/bas/1/nom | `technical-libraries/`
+row: hexagon/bas/1/texte | sans règle du domaine
+row: hexagon/configurator/nom | `configurators/<configuration>/`
+row: hexagon/configurator/texte | choisit un adapter par port, branche, démarre
+row: hexagon/configurator/vers | fils de branchement vers le driving adapter, l’application et le connecteur
+row: hexagon/driven_ports/nom | `for-<driven-purpose>`
+row: hexagon/driven_ports/titre | driven ports
+row: hexagon/driving_ports/nom | `for-<driving-purpose>`
+row: hexagon/driving_ports/titre | driving ports
+row: hexagon/droite/0/nom | `<technology>/`
+row: hexagon/droite/0/texte | driven adapter ; vers un fichier, un appareil
+row: hexagon/droite/0/vers | `for-<driven-purpose>`
+row: hexagon/droite/1/nom | `test-double/`
+row: hexagon/droite/1/texte | test double ; la mémoire du test
+row: hexagon/droite/1/vers | `for-<driven-purpose>`, le même port
+row: hexagon/droite/2/nom | `<other-module>/`
+row: hexagon/droite/2/texte | connecteur ; vers un autre module
+row: hexagon/droite/2/vers | `for-<driven-purpose>`, l’autre port
+row: hexagon/gauche/0/nom | `<technology>/`
+row: hexagon/gauche/0/texte | driving adapter ; pour une personne, un programme
+row: hexagon/gauche/0/vers | `for-<driving-purpose>`
+row: hexagon/gauche/1/nom | `tests/`
+row: hexagon/gauche/1/texte | harnais de test, sans adapter ; un acteur automatisé
+row: hexagon/gauche/1/vers | `for-<driving-purpose>`
+row: hexagon/sous_le_bas | le shared kernel, patron de Domain-Driven Design ; la bibliothèque technique, propre au document
+row: hexagon/trait_plein | dépendance : toujours vers l’intérieur
+row: hexagon/trait_tirete | branchement par le configurator
+sentence: Un pas du saute-mouton « kick-drift-kick ».
+sentence: Deux demi-impulsions encadrent un déplacement ; l’accélération calculée à la fin d’un pas sert au début du suivant, d’où une seule évaluation des forces par pas.
+row: kick-drift-kick/axe | temps
+row: kick-drift-kick/etapes/0/formule | $\tfrac{\Delta t}{2}\,\mathbf{a}(\mathbf{r}_n)$
+row: kick-drift-kick/etapes/0/grandeur | vitesse
+row: kick-drift-kick/etapes/0/instant | $t_n$
+row: kick-drift-kick/etapes/0/operation | demi-impulsion
+row: kick-drift-kick/etapes/1/formule | $\Delta t\,\mathbf{v}_{n+\frac12}$
+row: kick-drift-kick/etapes/1/grandeur | position
+row: kick-drift-kick/etapes/1/instant | de $t_n$ à $t_{n+1}$, en passant par $t_{n+\frac12}$
+row: kick-drift-kick/etapes/1/operation | déplacement
+row: kick-drift-kick/etapes/2/formule | $\tfrac{\Delta t}{2}\,\mathbf{a}(\mathbf{r}_{n+1})$
+row: kick-drift-kick/etapes/2/grandeur | vitesse
+row: kick-drift-kick/etapes/2/instant | $t_{n+1}$
+row: kick-drift-kick/etapes/2/operation | demi-impulsion
+row: kick-drift-kick/instants/0 | $t_n$
+row: kick-drift-kick/instants/1 | $t_{n+\frac12}$
+row: kick-drift-kick/instants/2 | $t_{n+1}$
+row: kick-drift-kick/point | une évaluation des forces, réutilisée au pas suivant
+sentence: La matrice des dépendances permises, la ligne dépendant de la colonne, lignes et colonnes rangées par rang.
+sentence: Aucun point ne tombe dans la zone grise, sauf entre bibliothèques, où R7 interdit le cycle : chaque autre dépendance descend, et le graphe est sans cycle, conséquence C2.
+row: matrix/coin | La ligne dépend de la colonne
+row: matrix/colonne_externe | package externe
+row: matrix/colonnes/0/nom | configurator
+row: matrix/colonnes/0/rang | 4
+row: matrix/colonnes/1/nom | application
+row: matrix/colonnes/1/rang | 3
+row: matrix/colonnes/2/nom | adapter
+row: matrix/colonnes/2/rang | 2
+row: matrix/colonnes/3/nom | port du module
+row: matrix/colonnes/3/rang | 1
+row: matrix/colonnes/4/nom | driving port d’un autre module
+row: matrix/colonnes/4/rang | 1
+row: matrix/colonnes/5/nom | shared kernel
+row: matrix/colonnes/5/rang | 0
+row: matrix/colonnes/6/nom | bibliothèque
+row: matrix/colonnes/6/rang | 0
+row: matrix/constat | Aucun point dans la zone grise, sauf entre bibliothèques, où R7 interdit le cycle.
+row: matrix/lignes/0/cases/0 | ·
+row: matrix/lignes/0/cases/1 | ●
+row: matrix/lignes/0/cases/2 | ●
+row: matrix/lignes/0/cases/3 | ●
+row: matrix/lignes/0/cases/4 | ●
+row: matrix/lignes/0/cases/5 | ●
+row: matrix/lignes/0/cases/6 | ●
+row: matrix/lignes/0/externe | liste
+row: matrix/lignes/0/nom | configurator
+row: matrix/lignes/0/rang | 4
+row: matrix/lignes/1/cases/0 | ·
+row: matrix/lignes/1/cases/1 | ·
+row: matrix/lignes/1/cases/2 | ○ test
+row: matrix/lignes/1/cases/3 | ●
+row: matrix/lignes/1/cases/4 | ·
+row: matrix/lignes/1/cases/5 | ●
+row: matrix/lignes/1/cases/6 | ●
+row: matrix/lignes/1/externe | liste
+row: matrix/lignes/1/nom | application
+row: matrix/lignes/1/rang | 3
+row: matrix/lignes/2/cases/0 | ·
+row: matrix/lignes/2/cases/1 | ·
+row: matrix/lignes/2/cases/2 | ·
+row: matrix/lignes/2/cases/3 | ●
+row: matrix/lignes/2/cases/4 | ·
+row: matrix/lignes/2/cases/5 | ●
+row: matrix/lignes/2/cases/6 | ·
+row: matrix/lignes/2/externe | liste
+row: matrix/lignes/2/nom | driving adapter
+row: matrix/lignes/2/rang | 2
+row: matrix/lignes/3/cases/0 | ·
+row: matrix/lignes/3/cases/1 | ·
+row: matrix/lignes/3/cases/2 | ·
+row: matrix/lignes/3/cases/3 | ●
+row: matrix/lignes/3/cases/4 | ·
+row: matrix/lignes/3/cases/5 | ●
+row: matrix/lignes/3/cases/6 | ·
+row: matrix/lignes/3/externe | liste
+row: matrix/lignes/3/nom | driven adapter
+row: matrix/lignes/3/rang | 2
+row: matrix/lignes/4/cases/0 | ·
+row: matrix/lignes/4/cases/1 | ·
+row: matrix/lignes/4/cases/2 | ·
+row: matrix/lignes/4/cases/3 | ●
+row: matrix/lignes/4/cases/4 | ●
+row: matrix/lignes/4/cases/5 | ●
+row: matrix/lignes/4/cases/6 | ·
+row: matrix/lignes/4/externe | aucun
+row: matrix/lignes/4/nom | connecteur
+row: matrix/lignes/4/rang | 2
+row: matrix/lignes/5/cases/0 | ·
+row: matrix/lignes/5/cases/1 | ·
+row: matrix/lignes/5/cases/2 | ·
+row: matrix/lignes/5/cases/3 | ·
+row: matrix/lignes/5/cases/4 | ·
+row: matrix/lignes/5/cases/5 | ●
+row: matrix/lignes/5/cases/6 | ·
+row: matrix/lignes/5/externe | aucun
+row: matrix/lignes/5/nom | port
+row: matrix/lignes/5/rang | 1
+row: matrix/lignes/6/cases/0 | ·
+row: matrix/lignes/6/cases/1 | ·
+row: matrix/lignes/6/cases/2 | ·
+row: matrix/lignes/6/cases/3 | ·
+row: matrix/lignes/6/cases/4 | ·
+row: matrix/lignes/6/cases/5 | ·
+row: matrix/lignes/6/cases/6 | ·
+row: matrix/lignes/6/externe | aucun
+row: matrix/lignes/6/nom | shared kernel
+row: matrix/lignes/6/rang | 0
+row: matrix/lignes/7/cases/0 | ·
+row: matrix/lignes/7/cases/1 | ·
+row: matrix/lignes/7/cases/2 | ·
+row: matrix/lignes/7/cases/3 | ·
+row: matrix/lignes/7/cases/4 | ·
+row: matrix/lignes/7/cases/5 | ·
+row: matrix/lignes/7/cases/6 | ● sans cycle
+row: matrix/lignes/7/externe | liste
+row: matrix/lignes/7/nom | bibliothèque technique
+row: matrix/lignes/7/rang | 0
+row: matrix/rangs | 0 shared kernel et bibliothèques techniques, 1 ports, 2 adapters, 3 applications, 4 configurators
+row: matrix/signes/0/0 | ●
+row: matrix/signes/0/1 | permis
+row: matrix/signes/1/0 | ○
+row: matrix/signes/1/1 | permis en test seulement
+row: matrix/signes/2/0 | ·
+row: matrix/signes/2/1 | interdit
+row: matrix/zone_grise | rang de la colonne au moins égal à celui de la ligne
+sentence: La chaîne du document.
+sentence: Un composant passe au crible, reçoit une forme, puis une place dans le gabarit ; les règles l’y tiennent, et un outil le vérifie.
+row: pipeline/accolades/0/chapitre | Le crible
+row: pipeline/accolades/0/derniere | 3
+row: pipeline/accolades/0/premiere | 2
+row: pipeline/accolades/0/texte | classer
+row: pipeline/accolades/1/chapitre | Le gabarit hexagonal
+row: pipeline/accolades/1/derniere | 6
+row: pipeline/accolades/1/premiere | 4
+row: pipeline/accolades/1/texte | ranger et vérifier
+row: pipeline/etapes/0/nom | Composant
+row: pipeline/etapes/0/porte | un morceau de logiciel
+row: pipeline/etapes/1/nom | Crible
+row: pipeline/etapes/1/porte | cinq questions, dans l’ordre
+row: pipeline/etapes/2/nom | Forme
+row: pipeline/etapes/2/porte | une parmi six, de l’adapter au module
+row: pipeline/etapes/3/nom | Place
+row: pipeline/etapes/3/porte | un chemin, un nom de package
+row: pipeline/etapes/4/nom | Règles
+row: pipeline/etapes/4/porte | qui dépend de qui, qui réalise quoi : onze règles
+row: pipeline/etapes/5/nom | Preuve
+row: pipeline/etapes/5/porte | un graphe sans cycle, vérifié par outil
+row: pipeline/parcours/chapitre | L’étude de cas
+row: pipeline/parcours/texte | l’étude de cas parcourt la chaîne entière
+sentence: Le crible.
+sentence: Les questions se posent dans l’ordre et la première réponse positive donne la forme ; seul ce qui atteint la dernière question peut devenir un module, et seulement s’il est orthogonal aux modules existants.
+row: sieve/derniere/forme | module
+row: sieve/derniere/note | quatre conditions et un couplage de changement sous le seuil décident la dernière question
+row: sieve/derniere/precision | un hexagone
+row: sieve/derniere/question | Orthogonal aux modules existants ?
+row: sieve/derniere/sinon | fusion avec le module dont il ne se sépare pas
+row: sieve/fin | dernière question
+row: sieve/non | non
+row: sieve/oui | oui
+row: sieve/questions/0/forme | adapter
+row: sieve/questions/0/precision | aux bords d’un module
+row: sieve/questions/0/question | Change-t-il avec une technologie ?
+row: sieve/questions/1/forme | configurator
+row: sieve/questions/1/precision |
+row: sieve/questions/1/question | Assemble-t-il pour livrer ?
+row: sieve/questions/2/forme | bibliothèque technique
+row: sieve/questions/2/precision |
+row: sieve/questions/2/question | Sans règle du domaine, un équivalent hors du dépôt ?
+row: sieve/questions/3/forme | shared kernel
+row: sieve/questions/3/precision |
+row: sieve/questions/3/question | Petit modèle partagé par accord ?
+row: sieve/questions/4/forme | policy
+row: sieve/questions/4/precision |
+row: sieve/questions/4/question | Variation de règle d’un composant ?
+row: sieve/suite | question suivante
 title: Ouverture
 sentence: La réponse d’abord, en une page ; puis ce qui sert à lire le reste : le statut et les conventions, la carte du document, l’aide-mémoire.
 title: La réponse en une page
@@ -1266,6 +1639,7 @@ formula: c(X, Y) = \frac{|\,V(X) \cap V(Y)\,|}{|\,V(X) \cup V(Y)\,|} \in [0, 1]
 sentence: $c = 0$ : jamais modifiés ensemble.
 sentence: $c = 1$ : toujours modifiés ensemble.
 sentence: Au-dessus d’un seuil $s$, $X$ et $Y$ ne sont pas orthogonaux, et on les fusionne.
+figure: coupling
 row: Paramètre | Valeur et justification
 row: Seuil $s$ | $0{,}3$ pour commencer : un choix, à relever si des modules sains sont fusionnés à tort, à baisser si des modules couplés passent.
 row: Fenêtre | Les cinquante dernières versions qui touchent $X$ ou $Y$ : un choix, qui oublie les couplages anciens et résolus.
@@ -1730,6 +2104,7 @@ row: 8 | Changer le système d’unités des fichiers | non | non | non
 formula: \hat{c}(\text{intégration}, \text{analyse}) = \tfrac{0}{7} = 0, \qquad \hat{c}(\text{intégration}, \text{diagnostics}) = \tfrac{3}{4} = 0{,}75
 sentence: Avec le seuil $s = 0{,}3$, l’analyse est orthogonale à l’intégration ; les diagnostics ne le sont pas, et ils fusionnent avec elle.
 sentence: Le changement 8 ne touche aucune des trois colonnes : il touche le shared kernel et les adapters de fichiers, et c’est précisément ce qui fait du système d’unités un type du shared kernel, modifié d’un commun accord.
+figure: case-coupling
 title: Les fiches des deux modules
 sentence: La simulation, core domain ; l’analyse orbitale, supporting subdomain
 sentence: **`simulation/`**
@@ -2193,7 +2568,8 @@ sentence: Les douze autres demandent une lecture : ligne par ligne pour les dix 
 sentence: Les trois critères d’ensemble se jugent sur le document entier, chacun par le moyen que donne son tableau [[audit-criteres]].
 title: Ce qui est vérifié, et comment
 sentence: Des contrôles par outil : pour chacun, son moyen et la mesure obtenue
-sentence: Chaque contrôle porte sur ce fichier, tel qu’il est produit à partir de ses fichiers sources.
+sentence: Le document existe en deux fichiers, produits à partir des mêmes fichiers sources : un fichier texte, qui en porte tout le fond sans mise en page, et ce fichier imprimable.
+sentence: Les sept premiers contrôles portent sur le fichier texte, les sept suivants sur le fichier imprimable.
 row: Contrôle | Moyen | Résultat
 row: Termes écartés | Recherche de {{N_ECARTES}} écritures écartées dans tout le texte, hors de la table des termes, de la section des termes discutés et des passages entre guillemets, qui citent un terme écarté. | {{R_ECARTES}}
 row: Interdits | Abréviations, mots en capitales hors de la liste fermée, vocabulaire exclu, blocs de code, marques de provenance, tutoiement du lecteur. | {{R_INTERDITS}}
@@ -2202,6 +2578,13 @@ row: Renvois | Chaque renvoi mène à une section existante. | {{R_RENVOIS}}
 row: Formules | Chaque formule est analysée par deux outils de rendu. | {{R_FORMULES}}
 row: Tableaux | Chaque ligne a le nombre de colonnes de son en-tête. | {{R_TABLEAUX}}
 row: Matrice des décisions | Recalculée à partir des fiches à chaque production du fichier. | {{R_MATRICE}}
+row: Taille des caractères | Chaque caractère du fichier imprimable est mesuré. Plancher : une hauteur d’x de 1,2 millimètre ; 1 millimètre pour un indice de formule. | {{P_TAILLES}}
+row: Zone imprimable | Aucun signe ni aucun trait à moins de 10 millimètres du bord de la feuille. | {{P_MARGES}}
+row: Blocs d’un seul tenant | Aucune entrée, aucune fiche, aucune figure ni aucune ligne de tableau ne passe d’une page à la suivante ; un tableau ne se coupe qu’entre deux lignes, et aucune de ses pages n’en porte une seule. | {{P_INSECABLES}}
+row: Fidélité aux fichiers sources | Le texte du fichier imprimable est comparé, dans l’ordre, à celui des fichiers sources ; ce qu’il porte en plus ne peut être que formules, dessins, en-têtes de tableau répétés, marques de liste, points de conduite et numéros de page. | {{P_TEXTE}}
+row: Longueur de la ligne | Les signes de chaque ligne pleine du texte courant sont comptés, espaces comprises ; la médiane ne dépasse pas 80. | {{P_LIGNE}}
+row: Couleurs | Chaque couleur de texte tient 4,5 pour 1 sur le blanc, chaque couleur de trait 3 pour 1 ; chaque lettre et chaque chiffre tient 4,5 pour 1 sur le fond qui le porte. | {{P_COULEURS}}
+row: En-tête et pied | L’en-tête de chaque page, hors la couverture, nomme son chapitre et la première section qui s’y ouvre, sinon celle qui s’y poursuit ; à l’ouverture d’un chapitre, sa première section ; le pied donne la page sur le total et la page des trois repères ; aucune page n’est vide. | {{P_NAVIGATION}}
 title: Ce qui reste ouvert
 sentence: Chaque limite, ce qu’elle laisse ouvert, et comment la lever
 row: Limite | Ce qu’elle laisse ouvert | Comment la lever
@@ -2214,4 +2597,4 @@ row: La carte des décisions | Ses liens viennent des fiches ; un lien qu’une 
 row: Une seule grille | Ce que la grille ne mesure pas échappe à l’audit [[audit-criteres]]. | Une lecture sans grille, par quelqu’un qui applique la méthode à un dépôt.
 row: La liste exclue | La liste du vocabulaire exclu est tenue hors du document, pour qu’il n’en contienne aucun mot ; le lecteur qui n’a que le document ne peut pas refaire ce contrôle. | La joindre au document quand on transmet l’audit.
 row: Les seuils | Le seuil nul convient à un document de cette taille ; sur un corpus plus grand, il deviendrait une cible et non une mesure. | Garder le seuil nul pour les interdits, et échantillonner pour le reste.
-row: La mise en page | Ce fichier est un texte sans mise en page. | Le fichier imprimable.
+row: Le tirage | Le fichier imprimable, de {{P_PAGES}}, est contrôlé par outil et relu à l’écran ; il n’a pas été tiré sur papier. | Un tirage au format A4, relu page par page.

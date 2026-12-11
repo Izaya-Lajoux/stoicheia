@@ -90,7 +90,10 @@ pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
                 .unwrap_or_default()
                 .to_owned();
             let (_, end) = until(lines, index, "@endfigure")?;
-            blocks(&mut document, line)?.push(Block::Figure(name));
+            blocks(&mut document, line)?.push(Block::Figure {
+                name,
+                place: line.place.clone(),
+            });
             index = end;
         } else if text.starts_with("@math") {
             let (body, end) = until(lines, index, "@endmath")?;
@@ -123,11 +126,12 @@ pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
                 .next()
                 .unwrap_or_default()
                 .to_owned();
-            blocks(&mut document, line)?.push(Block::Generated(name));
+            blocks(&mut document, line)?.push(Block::Generated {
+                name,
+                place: line.place.clone(),
+            });
         } else if text.starts_with("@toc") {
             blocks(&mut document, line)?.push(Block::Outline);
-        } else if text.starts_with("@clearpage") {
-            blocks(&mut document, line)?.push(Block::PageBreak);
         } else if text.starts_with('@') {
             return Err(line.error("unknown directive"));
         } else {

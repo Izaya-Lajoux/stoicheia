@@ -40,8 +40,8 @@ c(X, Y) = \frac{|\,V(X) \cap V(Y)\,|}{|\,V(X) \cup V(Y)\,|} \in [0, 1]
 
 $c = 0$ : jamais modifiés ensemble. $c = 1$ : toujours modifiés ensemble. Au-dessus d’un seuil $s$, $X$ et $Y$ ne sont pas orthogonaux, et on les fusionne.
 
-@edition mise-en-page: @figure coupling
-@edition mise-en-page: @endfigure
+@figure coupling
+@endfigure
 
 @cols 0.3 0.7
 | Paramètre | Valeur et justification |

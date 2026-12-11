@@ -1,8 +1,8 @@
-//! What a change must not lose: each term, row and sentence of the content,
+//! What a change must not lose: each term, row and sentence of the content, figures included,
 //! so that a loss shows whatever its reason, even when every other check passes.
 
 use super::{TERMS, first_table};
-use edition_driven_port_for_reading_content::{Block, Document, Inline};
+use edition_driven_port_for_reading_content::{Block, Document, FigureData, Inline};
 use edition_driving_port_for_inspecting_content::{Comparison, Item, ItemKind};
 use std::collections::HashMap;
 
@@ -20,6 +20,10 @@ pub fn inventory(document: &Document) -> Vec<Item> {
             ItemKind::Row,
             format!("{}{CELL_SEPARATOR}{}", entry.section, entry.label),
         );
+    }
+    for figure in &document.figures {
+        sentences(&mut items, &figure.caption);
+        figure_rows(&mut items, &figure.name, &figure.data);
     }
     let terms = first_table(document, TERMS);
     for chapter in &document.chapters {
@@ -95,10 +99,36 @@ fn block_items(
                 item(items, ItemKind::Formula, formula.clone());
             }
         }
-        Block::Figure(name) => item(items, ItemKind::Figure, name.clone()),
-        Block::Generated(name) => item(items, ItemKind::Generated, name.clone()),
-        // Where the outline stands and where a page breaks belong to the form.
-        Block::Outline | Block::PageBreak => {}
+        Block::Figure { name, .. } => item(items, ItemKind::Figure, name.clone()),
+        Block::Generated { name, .. } => item(items, ItemKind::Generated, name.clone()),
+        // Where the outline stands belongs to the form.
+        Block::Outline => {}
+    }
+}
+
+/// One row per text or number of the data: its path from the name of the figure, then its value.
+fn figure_rows(items: &mut Vec<Item>, path: &str, data: &FigureData) {
+    match data {
+        FigureData::Text(text) => item(
+            items,
+            ItemKind::Row,
+            format!("{path}{CELL_SEPARATOR}{}", marked(text)),
+        ),
+        FigureData::Number(number) => item(
+            items,
+            ItemKind::Row,
+            format!("{path}{CELL_SEPARATOR}{number}"),
+        ),
+        FigureData::List(values) => {
+            for (index, value) in values.iter().enumerate() {
+                figure_rows(items, &format!("{path}/{index}"), value);
+            }
+        }
+        FigureData::Record(fields) => {
+            for (name, value) in fields {
+                figure_rows(items, &format!("{path}/{name}"), value);
+            }
+        }
     }
 }
 

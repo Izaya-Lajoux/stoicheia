@@ -1,6 +1,7 @@
 //! The rules of the document that hold whatever the edition:
 //! what is counted, what must agree, what the text never holds, and what a change must not lose.
 
+mod decisions;
 mod inventory;
 mod rules;
 mod words;
@@ -8,7 +9,9 @@ mod words;
 pub use inventory::{compare, inventory};
 pub use rules::findings;
 
-use edition_driven_port_for_reading_content::{Block, Document, Inline, Place, Section, Table};
+use edition_driven_port_for_reading_content::{
+    Block, Document, FigureData, Inline, Place, Section, Table,
+};
 use edition_driving_port_for_inspecting_content::Counts;
 use std::borrow::Cow;
 
@@ -65,7 +68,8 @@ pub struct Text<'document> {
     pub inlines: Cow<'document, [Inline]>,
 }
 
-/// Every text that a reader reads, in the order of the document.
+/// Every text that a reader reads: the cover, the navigation, the figures,
+/// then the chapters in their order.
 /// The names of a tree are left out: they are names in a repository, written as is, like code.
 pub fn texts(document: &Document) -> Vec<Text<'_>> {
     let mut texts = Vec::new();
@@ -82,6 +86,17 @@ pub fn texts(document: &Document) -> Vec<Text<'_>> {
     }
     for entry in &document.navigation {
         push(&entry.place, None, None, owned(&entry.label));
+    }
+    for figure in &document.figures {
+        push(
+            &figure.caption_place,
+            None,
+            None,
+            Cow::Borrowed(&figure.caption[..]),
+        );
+        for_each_figure_text(&figure.data, &mut |inlines| {
+            push(&figure.data_place, None, None, Cow::Borrowed(inlines));
+        });
     }
     for chapter in &document.chapters {
         push(&chapter.place, None, None, owned(&chapter.title));
@@ -112,6 +127,20 @@ pub fn texts(document: &Document) -> Vec<Text<'_>> {
 
 fn owned(text: &str) -> Cow<'static, [Inline]> {
     Cow::Owned(vec![Inline::Text(text.to_owned())])
+}
+
+/// Every text of the data of a figure.
+fn for_each_figure_text<'data>(data: &'data FigureData, visit: &mut dyn FnMut(&'data [Inline])) {
+    match data {
+        FigureData::Text(text) => visit(text),
+        FigureData::Number(_) => {}
+        FigureData::List(values) => values
+            .iter()
+            .for_each(|value| for_each_figure_text(value, visit)),
+        FigureData::Record(fields) => fields
+            .iter()
+            .for_each(|(_, value)| for_each_figure_text(value, visit)),
+    }
 }
 
 /// Every text that the block holds, those of its inner blocks included.
@@ -157,11 +186,10 @@ fn for_each_text<'block>(
                 visit(&line.place, None, Cow::Borrowed(&line.comment));
             }
         }
-        Block::Figure(_)
+        Block::Figure { .. }
         | Block::DisplayFormula(_)
-        | Block::Generated(_)
-        | Block::Outline
-        | Block::PageBreak => {}
+        | Block::Generated { .. }
+        | Block::Outline => {}
     }
 }
 
@@ -194,7 +222,7 @@ fn count_kind(block: &Block, counts: &mut Counts) {
     match block {
         Block::Table(_) => counts.tables += 1,
         Block::Entry(_) => counts.entries += 1,
-        Block::Figure(_) => counts.figures += 1,
+        Block::Figure { .. } => counts.figures += 1,
         Block::DisplayFormula(_) => counts.display_formulas += 1,
         Block::Framed { blocks, .. } => {
             for inner in blocks {

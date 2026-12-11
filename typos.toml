@@ -7,14 +7,17 @@
 extend-exclude = ["content/", "*.inventory"]
 
 # French words of the rules of the content, of their tests,
+# of the names that the content gives to its files and blocks,
 # and of the names of the scripts that the rules come from.
 [default.extend-words]
 candidat = "candidat"
 classe = "classe"
 composant = "composant"
 controles = "controles"
+defauts = "defauts"
 espace = "espace"
 formes = "formes"
+legende = "legende"
 mesures = "mesures"
 moteur = "moteur"
 toi = "toi"

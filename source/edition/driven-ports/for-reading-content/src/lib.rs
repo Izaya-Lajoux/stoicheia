@@ -41,12 +41,15 @@ impl fmt::Display for ReadingError {
 
 impl std::error::Error for ReadingError {}
 
-/// The document: a cover, the sections that every page recalls, and chapters.
+/// The document: a cover, the sections that every page recalls, chapters,
+/// and the figures that the chapters call.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Document {
     pub cover: Vec<Rubric>,
     pub navigation: Vec<NavigationEntry>,
     pub chapters: Vec<Chapter>,
+    /// Every figure of the content, called or not, in the order of their names.
+    pub figures: Vec<Figure>,
 }
 
 impl Document {
@@ -90,6 +93,29 @@ pub struct Section {
     pub blocks: Vec<Block>,
 }
 
+/// A figure: its data, which each edition draws in its own way, and its caption.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Figure {
+    /// The name that a call uses; unique in the document.
+    pub name: String,
+    pub caption: Vec<Inline>,
+    /// The place of the caption.
+    pub caption_place: Place,
+    pub data: FigureData,
+    /// The place of the data: a whole file.
+    pub data_place: Place,
+}
+
+/// The data of a figure: texts and numbers, in lists and records.
+#[derive(Clone, Debug, PartialEq)]
+pub enum FigureData {
+    Text(Vec<Inline>),
+    Number(f64),
+    List(Vec<Self>),
+    /// Named fields, in the order of their names.
+    Record(Vec<(String, Self)>),
+}
+
 /// A piece of text inside a line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Inline {
@@ -117,8 +143,11 @@ pub enum Block {
     List(Vec<ListItem>),
     Table(Table),
     Entry(Entry),
-    /// A figure, by the name of its data.
-    Figure(String),
+    /// A call of a figure, by its name.
+    Figure {
+        name: String,
+        place: Place,
+    },
     /// Formulas on lines of their own, one per line, in LaTeX; `&=` marks the alignment.
     DisplayFormula(Vec<String>),
     Framed {
@@ -128,11 +157,12 @@ pub enum Block {
     },
     Tree(Tree),
     /// Blocks that the edition computes from the rest of the document, by the name of the computation.
-    Generated(String),
+    Generated {
+        name: String,
+        place: Place,
+    },
     /// The outline of the document, which each edition draws from the chapters.
     Outline,
-    /// A request for a new page; without effect in an edition that has no pages.
-    PageBreak,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

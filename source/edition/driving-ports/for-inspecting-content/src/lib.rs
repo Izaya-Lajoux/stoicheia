@@ -108,6 +108,16 @@ pub enum Breach {
     UncitedReference { reference: String },
     /// A year outside any citation of a reference.
     YearWithoutReference { year: String },
+    /// A call of a figure that the content does not hold.
+    UnknownFigure { name: String },
+    /// A figure that nothing calls; the place is that of its data.
+    UncalledFigure { name: String },
+    /// A block to compute that no edition knows how to compute.
+    UnknownGenerated { name: String },
+    /// A decision whose verdict does not give its default choice.
+    DecisionWithoutDefault { identifier: String },
+    /// A decision that names, among its induced problems, a decision that does not exist.
+    UnknownDecision { target: String },
 }
 
 impl fmt::Display for Breach {
@@ -149,6 +159,30 @@ impl fmt::Display for Breach {
             Self::YearWithoutReference { year } => {
                 write!(formatter, "the year {year} cites no reference")
             }
+            Self::UnknownFigure { name } => {
+                write!(
+                    formatter,
+                    "call of the figure `{name}`, which does not exist"
+                )
+            }
+            Self::UncalledFigure { name } => {
+                write!(formatter, "the figure `{name}` is never called")
+            }
+            Self::UnknownGenerated { name } => {
+                write!(formatter, "no edition computes the block `{name}`")
+            }
+            Self::DecisionWithoutDefault { identifier } => {
+                write!(
+                    formatter,
+                    "the verdict of {identifier} does not start with « par défaut : »"
+                )
+            }
+            Self::UnknownDecision { target } => {
+                write!(
+                    formatter,
+                    "link to the decision {target}, which does not exist"
+                )
+            }
         }
     }
 }
@@ -167,13 +201,14 @@ pub enum ItemKind {
     Title,
     /// The first cell of a row of the table of terms.
     Term,
-    /// A row of a table, or a line of a tree, its cells separated by ` | `.
+    /// A row of a table, a line of a tree, or a value of the data of a figure,
+    /// its cells separated by ` | `.
     Row,
-    /// A sentence of a paragraph, an item, a rubric, a subtitle or a description.
+    /// A sentence of a paragraph, an item, a rubric, a subtitle, a description or a caption.
     Sentence,
     /// A line of a formula on lines of its own.
     Formula,
-    /// A figure, by the name of its data.
+    /// A call of a figure, by its name.
     Figure,
     /// A block that the edition computes, by the name of the computation.
     Generated,
