@@ -63,6 +63,8 @@ A finding in the data of a figure names its file, at line 0.
 | Call of a missing figure | The production stops | Ported as a finding at the call. |
 | Link to a missing decision | `assert` in `decisions.py` | Ported: the finding is at the rubric that names it. A decision without its default choice is a finding too. |
 | Block to compute that no edition knows | `GENERES` of `decisions.py` | Ported. |
+| Measures | `mesures.json`, written by the checks and read back by the next production | Replaced: the application computes the counts of the cover and the readings of the map of the decisions; a measure that it neither computes nor lists as given by an edition is a finding. |
+| The map of the decisions holds together | Three readings written by `decisions.py` | Replaced: the readings are in the content, with their values as measures, and a finding says when the decisions no longer form one strongly connected graph. |
 | Loss of content | None | New: the inventory and `compare`. |
 
 ## Not yet ported
@@ -71,7 +73,7 @@ A finding in the data of a figure names its file, at line 0.
 | --- | --- | --- |
 | Formulas | KaTeX and the LaTeX chain | Belongs to the edition that renders them, in PDF. |
 | Rows of the figures | Rows of the tables that render a figure | Belongs to the edition that renders them: the reader keeps the data of a figure as texts and numbers. |
-| Measures written into the text | `mesures.json`, read back by the next production | The measures `{{…}}` are a remnant of the form, to take out of the content. |
+| Results of the checks, in the chapter of the audit | `mesures.json` | The measures `R_…` and `P_…` describe the checks of the former chain; the chapter of the audit names them until it describes the checks of this program. |
 | Checks of the printable file | `verifier-pdf.py` | No PDF edition exists yet. |
 
 ## References

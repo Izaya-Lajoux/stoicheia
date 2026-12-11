@@ -118,6 +118,11 @@ pub enum Breach {
     DecisionWithoutDefault { identifier: String },
     /// A decision that names, among its induced problems, a decision that does not exist.
     UnknownDecision { target: String },
+    /// A measure that the program neither computes nor knows.
+    UnknownMeasure { name: String },
+    /// The decisions no longer reach each other, as the map of the decisions states;
+    /// the place is that of the map.
+    DecisionsNotStronglyConnected,
 }
 
 impl fmt::Display for Breach {
@@ -177,6 +182,12 @@ impl fmt::Display for Breach {
                     "the verdict of {identifier} does not start with « par défaut : »"
                 )
             }
+            Self::UnknownMeasure { name } => {
+                write!(formatter, "no measure is named `{name}`")
+            }
+            Self::DecisionsNotStronglyConnected => formatter.write_str(
+                "the decisions no longer form one strongly connected graph, as the map states",
+            ),
             Self::UnknownDecision { target } => {
                 write!(
                     formatter,

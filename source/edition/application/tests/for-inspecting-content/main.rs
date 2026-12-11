@@ -521,3 +521,55 @@ fn a_decision_without_default_and_a_link_to_no_decision_are_findings() {
         ]
     );
 }
+
+#[test]
+fn a_measure_that_the_program_does_not_know_is_a_finding() {
+    let mut document = with_paragraph("");
+    document.chapters[0].sections[0]
+        .blocks
+        .push(Block::Paragraph {
+            text: vec![
+                Inline::Measure("LIENS".to_owned()),
+                Inline::Measure("INCONNUE".to_owned()),
+            ],
+            place: place(4),
+        });
+    assert_eq!(
+        inspect(document).findings,
+        vec![finding(
+            4,
+            Breach::UnknownMeasure {
+                name: "INCONNUE".to_owned(),
+            }
+        )]
+    );
+}
+
+#[test]
+fn decisions_that_no_longer_reach_each_other_contradict_the_map() {
+    let map = Block::Generated {
+        name: "carte".to_owned(),
+        place: place(5),
+    };
+    let connected = document(vec![section(
+        "decisions",
+        vec![
+            map.clone(),
+            decision(10, "D1 · Un", "par défaut : un", "D2 reçoit."),
+            decision(20, "D2 · Deux", "par défaut : deux", "D1 reçoit."),
+        ],
+    )]);
+    assert_eq!(inspect(connected).findings, Vec::new());
+    let broken = document(vec![section(
+        "decisions",
+        vec![
+            map,
+            decision(10, "D1 · Un", "par défaut : un", "D2 reçoit."),
+            decision(20, "D2 · Deux", "par défaut : deux", "Rien."),
+        ],
+    )]);
+    assert_eq!(
+        inspect(broken).findings,
+        vec![finding(5, Breach::DecisionsNotStronglyConnected)]
+    );
+}

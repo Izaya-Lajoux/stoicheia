@@ -1283,6 +1283,13 @@ sentence: Un point à la ligne D2 et à la colonne D6 se lit : le choix fait pou
 sentence: La matrice est construite à partir de la rubrique « Problèmes induits » des fiches : elle ne dit rien que les fiches ne disent.
 sentence: Lire une conception dans une telle matrice vient de Steward (1981).
 generated: carte
+sentence: **Ce que la carte apprend.** Trois lectures, calculées sur la matrice.
+sentence: **Tout se tient.** Les {{LIENS}} liens forment un graphe fortement connexe : de toute décision, on atteint toutes les autres en suivant les liens.
+sentence: Aucune décision ne se tranche donc seule, et il n’existe aucun ordre où chacune se trancherait une fois pour toutes.
+sentence: **Un ordre de premier passage.** Dans l’ordre D1 à D13, {{RETOURS}} liens sur {{LIENS}} reviennent vers une décision déjà prise : {{LISTE_DES_RETOURS}}.
+sentence: Après un premier passage, ce sont les décisions à rejouer.
+sentence: **Où porter l’attention.** Les décisions qui créent le plus de problèmes ailleurs : {{PLUS_CREATRICES}}.
+sentence: Celles qui en reçoivent le plus : {{PLUS_RECEPTRICES}}.
 sentence: **La grille d’une fiche de décision.** Chaque fiche suit les mêmes huit rubriques ; sept viennent d’une tradition de la conception [[architecture-reference]].
 row: Rubrique | Ce qu’elle dit | Tradition
 row: Problème | La question posée, en une phrase. | Kunz et Rittel, 1970

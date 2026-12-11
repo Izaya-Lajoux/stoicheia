@@ -3,6 +3,7 @@
 //! `documentation/reference/content-checks.md` traces each of them.
 
 use super::decisions::{self, GENERATED};
+use super::measures;
 use super::words::{Form, piece, start, word, words};
 use super::{REFERENCES, Text, for_each_inline, plain_text, prose, tables, texts};
 use edition_driven_port_for_reading_content::{Block, Document, Inline, Place};
@@ -145,7 +146,9 @@ const BEFORE_A_DATE: [&str; 11] = [
 const BEFORE_A_NUMBER: [&str; 3] = ["RFC", "proposition", ":"];
 
 /// The computed blocks that draw a figure: the map of the decisions draws its matrix.
-const DRAWN_BY_GENERATED: [(&str, &str); 1] = [("carte", "decisions")];
+const DRAWN_BY_GENERATED: [(&str, &str); 1] = [(MAP_OF_THE_DECISIONS, "decisions")];
+/// The computed block that draws the links between the decisions, and that the content reads.
+const MAP_OF_THE_DECISIONS: &str = "carte";
 
 /// The bodies whose references are named by a number, not by an author and a year.
 const NUMBERED_REFERENCES: [&str; 3] = ["ISO", "RFC", "BCP"];
@@ -203,6 +206,28 @@ pub fn findings(document: &Document) -> Vec<Finding> {
     citations(document, &texts, &mut found);
     figures(document, &mut found);
     decisions::findings(document, &mut found);
+    let computed = measures::measures(document, SET_ASIDE_TERMS.len());
+    for text in &texts {
+        for_each_inline(&text.inlines, &mut |inline| {
+            if let Inline::Measure(name) = inline
+                && !computed.contains_key(name.as_str())
+                && !measures::NOT_COMPUTED.contains(&name.as_str())
+            {
+                found(text.place, Breach::UnknownMeasure { name: name.clone() });
+            }
+        });
+    }
+    if !measures::strongly_connected(&decisions::decisions(document)) {
+        for section in document.sections() {
+            for_each_block(&section.blocks, &mut |block| {
+                if let Block::Generated { name, place } = block
+                    && name == MAP_OF_THE_DECISIONS
+                {
+                    found(place, Breach::DecisionsNotStronglyConnected);
+                }
+            });
+        }
+    }
     findings
 }
 
