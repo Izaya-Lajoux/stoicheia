@@ -17,6 +17,7 @@ Run these commands in the repository root.
 | `cargo run --bin stoicheia -- inspect` | Prints the counts of the content, then one line per finding, `file:line: message`. Exit code 1 when it finds one. |
 | `cargo run --bin stoicheia -- inventory` | Prints each title, term, row, sentence, formula, figure and computed block of the content, one per line. |
 | `cargo run --bin stoicheia -- compare FILE` | Prints each item that the content lost or gained since the inventory that `FILE` records. Exit code 1 when the content differs. |
+| `cargo run --bin stoicheia -- produce` | Writes the document in Markdown on the standard output. Exit code 1, with nothing written, when the content names what the program cannot give, such as a measure: one line per reason on the standard error. |
 
 Exit code 2 means that the content or the record cannot be read:
 the message names the file and the line.
@@ -32,6 +33,19 @@ and `compare` finds the content equal to the
 A change of the content records the inventory again,
 so the diff of that file shows each term, row or sentence
 that the change lost, whatever its reason.
+
+## Fidelity of the Markdown edition
+
+The Markdown follows CommonMark,
+with the tables and the formulas of GitHub Flavored Markdown.
+A figure is not drawn:
+the edition gives its caption, then each text and number of its data.
+A test of the
+[Markdown writer](../../source/edition/driven-adapters/for-writing-edition/markdown/src/tests.rs)
+reads the Markdown back with pulldown-cmark,
+and finds the words of the document,
+nothing lost,
+and nothing added but the numbers of the chapters and the sections.
 
 ## Rules of the text
 

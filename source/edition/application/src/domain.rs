@@ -2,11 +2,13 @@
 //! what is counted, what must agree, what the text never holds, and what a change must not lose.
 
 mod decisions;
+mod edition;
 mod inventory;
 mod measures;
 mod rules;
 mod words;
 
+pub use edition::edition;
 pub use inventory::{compare, inventory};
 pub use rules::findings;
 

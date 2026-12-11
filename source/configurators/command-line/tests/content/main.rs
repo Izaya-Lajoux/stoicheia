@@ -50,3 +50,23 @@ fn the_content_holds_what_its_inventory_records() {
         report(&output)
     );
 }
+
+/// The measures of the chapter of the audit that no edition of this program gives yet:
+/// the edition stops and names each one, until that chapter describes the checks of this program.
+const MEASURES_NOT_COMPUTED: usize = 16;
+
+#[test]
+fn the_markdown_edition_names_each_measure_that_it_cannot_give() {
+    let output = stoicheia(&["produce"]);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    let reasons: Vec<&str> = errors.lines().collect();
+    assert_eq!(output.status.code(), Some(1), "{}", report(&output));
+    assert!(output.stdout.is_empty(), "nothing is written");
+    assert_eq!(reasons.len(), MEASURES_NOT_COMPUTED, "{errors}");
+    assert!(
+        reasons
+            .iter()
+            .all(|reason| reason.starts_with("error: the measure `")),
+        "{errors}"
+    );
+}

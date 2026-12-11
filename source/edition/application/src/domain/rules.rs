@@ -84,7 +84,7 @@ const CAPITALS: [&str; 15] = [
 ];
 
 /// The terms that the table of terms sets aside. Their case does not count.
-const SET_ASIDE_TERMS: [Form; 26] = [
+pub(super) const SET_ASIDE_TERMS: [Form; 26] = [
     piece("pilotant"),
     piece("piloté"),
     piece("noyau partagé"),

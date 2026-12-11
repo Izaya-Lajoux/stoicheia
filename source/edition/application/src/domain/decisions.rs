@@ -20,6 +20,7 @@ pub const GENERATED: [&str; 2] = ["carte", "defauts"];
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Decision<'document> {
     pub identifier: String,
+    pub title: String,
     pub default: &'document str,
     /// The decisions that receive a problem that this one creates, in the order of the text,
     /// each with the place of the rubric that names it.
@@ -41,7 +42,7 @@ pub fn decisions(document: &Document) -> Vec<Decision<'_>> {
         for block in &section.blocks {
             let Block::Entry(entry) = block else { continue };
             let title = plain_text(&entry.title);
-            let Some((identifier, _)) = title.split_once(TITLE_SEPARATOR) else {
+            let Some((identifier, rest)) = title.split_once(TITLE_SEPARATOR) else {
                 continue;
             };
             if !is_identifier(identifier) {
@@ -64,6 +65,7 @@ pub fn decisions(document: &Document) -> Vec<Decision<'_>> {
             }
             decisions.push(Decision {
                 identifier: identifier.to_owned(),
+                title: rest.to_owned(),
                 default: entry.verdict.strip_prefix(DEFAULT).unwrap_or_default(),
                 links,
                 place: &entry.place,

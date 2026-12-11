@@ -5,9 +5,14 @@ members = [
   "source/edition/application",
   "source/edition/driven-adapters/for-reading-content/source-files",
   "source/edition/driven-adapters/for-reading-content/test-double",
+  "source/edition/driven-adapters/for-writing-edition/markdown",
+  "source/edition/driven-adapters/for-writing-edition/test-double",
   "source/edition/driven-ports/for-reading-content",
+  "source/edition/driven-ports/for-writing-edition",
   "source/edition/driving-adapters/for-inspecting-content/command-line",
+  "source/edition/driving-adapters/for-producing-edition/command-line",
   "source/edition/driving-ports/for-inspecting-content",
+  "source/edition/driving-ports/for-producing-edition",
   "toolchain/application",
   "toolchain/configurator",
   "toolchain/driven-adapters/for-executing-jobs/development-shell",
@@ -41,9 +46,14 @@ clap = { version = "4", default-features = false, features = [
 edition-application = { path = "source/edition/application" }
 edition-driven-adapter-for-reading-content-source-files = { path = "source/edition/driven-adapters/for-reading-content/source-files" }
 edition-driven-adapter-for-reading-content-test-double = { path = "source/edition/driven-adapters/for-reading-content/test-double" }
+edition-driven-adapter-for-writing-edition-markdown = { path = "source/edition/driven-adapters/for-writing-edition/markdown" }
+edition-driven-adapter-for-writing-edition-test-double = { path = "source/edition/driven-adapters/for-writing-edition/test-double" }
 edition-driven-port-for-reading-content = { path = "source/edition/driven-ports/for-reading-content" }
+edition-driven-port-for-writing-edition = { path = "source/edition/driven-ports/for-writing-edition" }
 edition-driving-adapter-for-inspecting-content-command-line = { path = "source/edition/driving-adapters/for-inspecting-content/command-line" }
+edition-driving-adapter-for-producing-edition-command-line = { path = "source/edition/driving-adapters/for-producing-edition/command-line" }
 edition-driving-port-for-inspecting-content = { path = "source/edition/driving-ports/for-inspecting-content" }
+edition-driving-port-for-producing-edition = { path = "source/edition/driving-ports/for-producing-edition" }
 serde_json = "1"
 toolchain-application = { path = "toolchain/application" }
 toolchain-driven-adapter-for-executing-jobs-development-shell = { path = "toolchain/driven-adapters/for-executing-jobs/development-shell" }
