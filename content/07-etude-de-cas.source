@@ -66,8 +66,8 @@ Les colonnes 1 à 5 sont les questions de la règle de classement [[crible-regle
 
 Avec le seuil $s = 0{,}3$, l’analyse est orthogonale à l’intégration ; les diagnostics ne le sont pas, et ils fusionnent avec elle. Le changement 8 ne touche aucune des trois colonnes : il touche le shared kernel et les adapters de fichiers, et c’est précisément ce qui fait du système d’unités un type du shared kernel, modifié d’un commun accord.
 
-@edition mise-en-page: @figure case-coupling
-@edition mise-en-page: @endfigure
+@figure case-coupling
+@endfigure
 
 @page cas-fiches-modules | L’étude de cas | Les fiches des deux modules | La simulation, core domain ; l’analyse orbitale, supporting subdomain
 

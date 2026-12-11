@@ -3,7 +3,7 @@
 use crate::Line;
 use crate::inline::inline;
 use edition_driven_port_for_reading_content::{
-    Block, Chapter, Document, Entry, ListItem, NavigationEntry, ReadingError, Rubric, Section,
+    Block, Chapter, Document, Entry, ListItem, NavigationEntry, ReadingError, Row, Rubric, Section,
     Table, Tree, TreeLine,
 };
 
@@ -11,6 +11,8 @@ use edition_driven_port_for_reading_content::{
 const NO_PATH: &str = "—";
 /// The pieces that draw the depth of a line in a drawn tree; each one is a level.
 const TREE_LEVELS: [&str; 4] = ["│   ", "    ", "├── ", "└── "];
+/// What opens a block of code, which the document never holds.
+const CODE_FENCE: &str = "```";
 
 pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
     let mut document = Document::default();
@@ -26,12 +28,17 @@ pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
             index = end;
         } else if let Some(rest) = text.strip_prefix("@navigation ") {
             let [section, label] = fields(line, rest, false)?;
-            document.navigation.push(NavigationEntry { section, label });
+            document.navigation.push(NavigationEntry {
+                section,
+                label,
+                place: line.place.clone(),
+            });
         } else if let Some(rest) = text.strip_prefix("@chapter ") {
             let [title, description] = fields(line, rest, true)?;
             document.chapters.push(Chapter {
                 title,
                 description: inline(&description),
+                place: line.place.clone(),
                 sections: Vec::new(),
             });
         } else if text.starts_with("@fulltree") {
@@ -54,6 +61,7 @@ pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
                 identifier,
                 title,
                 subtitle: inline(&subtitle),
+                place: line.place.clone(),
                 blocks: Vec::new(),
             });
         } else if let Some(rest) = text.strip_prefix("@cols") {
@@ -72,6 +80,7 @@ pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
                 },
                 verdict,
                 rubrics: rubrics(body),
+                place: line.place.clone(),
             }));
             index = end;
         } else if let Some(rest) = text.strip_prefix("@figure ") {
@@ -81,7 +90,10 @@ pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
                 .unwrap_or_default()
                 .to_owned();
             let (_, end) = until(lines, index, "@endfigure")?;
-            blocks(&mut document, line)?.push(Block::Figure(name));
+            blocks(&mut document, line)?.push(Block::Figure {
+                name,
+                place: line.place.clone(),
+            });
             index = end;
         } else if text.starts_with("@math") {
             let (body, end) = until(lines, index, "@endmath")?;
@@ -92,7 +104,8 @@ pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
             let (body, end) = until(lines, index, "@end")?;
             blocks(&mut document, line)?.push(Block::Framed {
                 title: inline(rest.trim()),
-                blocks: text_blocks(body),
+                place: line.place.clone(),
+                blocks: text_blocks(body)?,
             });
             index = end;
         } else if let Some(rest) = text.strip_prefix("@tree[") {
@@ -113,11 +126,12 @@ pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
                 .next()
                 .unwrap_or_default()
                 .to_owned();
-            blocks(&mut document, line)?.push(Block::Generated(name));
+            blocks(&mut document, line)?.push(Block::Generated {
+                name,
+                place: line.place.clone(),
+            });
         } else if text.starts_with("@toc") {
             blocks(&mut document, line)?.push(Block::Outline);
-        } else if text.starts_with("@clearpage") {
-            blocks(&mut document, line)?.push(Block::PageBreak);
         } else if text.starts_with('@') {
             return Err(line.error("unknown directive"));
         } else {
@@ -126,8 +140,9 @@ pub fn parse(lines: &[Line]) -> Result<Document, ReadingError> {
                 end += 1;
             }
             // Text before the first section belongs to no section: it is a note for the writer.
+            let blocks = text_blocks(&lines[index..=end])?;
             if let Some(section) = current_section(&mut document) {
-                section.blocks.extend(text_blocks(&lines[index..=end]));
+                section.blocks.extend(blocks);
             }
             index = end;
         }
@@ -195,6 +210,7 @@ fn rubrics(lines: &[Line]) -> Vec<Rubric> {
             Rubric {
                 name: name.trim().to_owned(),
                 text: inline(text.trim()),
+                place: line.place.clone(),
             }
         })
         .collect()
@@ -230,7 +246,10 @@ fn table(lines: &[Line], start: usize, widths: &str) -> Result<(Table, usize), R
                 widths.len()
             )));
         }
-        rows.push(cells);
+        rows.push(Row {
+            cells,
+            place: row.place.clone(),
+        });
     }
     if rows.is_empty() {
         return Err(line.error("a table without a header"));
@@ -247,11 +266,15 @@ fn table(lines: &[Line], start: usize, widths: &str) -> Result<(Table, usize), R
 }
 
 /// Lines of text: one paragraph per line; lines of a list that follow each other make one list.
-fn text_blocks(lines: &[Line]) -> Vec<Block> {
+fn text_blocks(lines: &[Line]) -> Result<Vec<Block>, ReadingError> {
     let mut blocks = Vec::new();
     let mut in_list = false;
     for line in lines {
         let text = line.text.as_str();
+        // The opening of a fenced code block in CommonMark: https://spec.commonmark.org/0.31.2/#fenced-code-blocks
+        if text.trim_start().starts_with(CODE_FENCE) {
+            return Err(line.error("a block of code: the document holds no code"));
+        }
         let item = numbered(text)
             .map(|(number, text)| (Some(number), text))
             .or_else(|| text.strip_prefix("- ").map(|text| (None, text)));
@@ -264,16 +287,20 @@ fn text_blocks(lines: &[Line]) -> Vec<Block> {
                 items.push(ListItem {
                     number,
                     text: inline(text),
+                    place: line.place.clone(),
                 });
             }
             continue;
         }
         in_list = false;
         if !text.trim().is_empty() {
-            blocks.push(Block::Paragraph(inline(text)));
+            blocks.push(Block::Paragraph {
+                text: inline(text),
+                place: line.place.clone(),
+            });
         }
     }
-    blocks
+    Ok(blocks)
 }
 
 /// The number and the text of a line written `<number>. <text>`.
@@ -308,6 +335,7 @@ fn indented_tree(lines: &[Line]) -> Vec<TreeLine> {
                     inline(comment.trim())
                 },
                 strong: false,
+                place: line.place.clone(),
             }
         })
         .collect()
@@ -335,6 +363,7 @@ fn drawn_tree(lines: &[Line]) -> Vec<TreeLine> {
                 name: name.trim().to_owned(),
                 comment: inline(comment.trim()),
                 strong,
+                place: line.place.clone(),
             }
         })
         .collect()
@@ -343,14 +372,16 @@ fn drawn_tree(lines: &[Line]) -> Vec<TreeLine> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use edition_driven_port_for_reading_content::Inline;
+    use edition_driven_port_for_reading_content::{Inline, Place};
 
     fn lines(text: &str) -> Vec<Line> {
         text.lines()
             .enumerate()
             .map(|(index, text)| Line {
-                file: "test.source".to_owned(),
-                number: index + 1,
+                place: Place {
+                    file: "test.source".to_owned(),
+                    line: index + 1,
+                },
                 text: text.to_owned(),
             })
             .collect()
@@ -369,6 +400,7 @@ mod tests {
         assert_eq!(section.blocks.len(), 3);
         assert!(matches!(&section.blocks[1], Block::List(items) if items[1].number == Some(2)));
         assert!(matches!(&section.blocks[2], Block::Table(table) if table.rows.len() == 1));
+        assert!(matches!(&section.blocks[0], Block::Paragraph { place, .. } if place.line == 3));
     }
 
     #[test]
@@ -402,7 +434,7 @@ mod tests {
             "{OPENING}@cols 0.5 0.5\n| A | B |\n| c |\n"
         )))
         .expect_err("the row is short");
-        assert_eq!(error.line, 5);
+        assert_eq!(error.place.line, 5);
     }
 
     #[test]
@@ -411,6 +443,27 @@ mod tests {
             "@chapter One | About.\n@page first | Two | First | Subtitle\n",
         ))
         .expect_err("the chapter is wrong");
-        assert_eq!(error.line, 2);
+        assert_eq!(error.place.line, 2);
+    }
+
+    #[test]
+    fn a_block_of_code_is_an_error_that_names_its_line() {
+        let error = parse(&lines(&format!("{OPENING}Text.\n```\ncargo build\n```\n")))
+            .expect_err("the document holds no code");
+        assert_eq!(
+            error.to_string(),
+            "test.source:4: a block of code: the document holds no code"
+        );
+    }
+
+    #[test]
+    fn each_row_of_a_table_keeps_its_line() {
+        let source = format!("{OPENING}@cols 0.5 0.5\n| A | B |\n| c | d |\n| e | f |\n");
+        let document = parse(&lines(&source)).expect("the source is right");
+        let Block::Table(table) = &document.chapters[0].sections[0].blocks[0] else {
+            panic!("the block is a table");
+        };
+        let rows: Vec<_> = table.rows.iter().map(|row| row.place.line).collect();
+        assert_eq!((table.header.place.line, rows), (4, vec![5, 6]));
     }
 }

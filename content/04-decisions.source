@@ -30,6 +30,12 @@ Pour un logiciel qu’une seule équipe livre d’un bloc, l’architecture de r
 
 @generated carte
 
+**Ce que la carte apprend.** Trois lectures, calculées sur la matrice.
+
+- **Tout se tient.** Les {{LIENS}} liens forment un graphe fortement connexe : de toute décision, on atteint toutes les autres en suivant les liens. Aucune décision ne se tranche donc seule, et il n’existe aucun ordre où chacune se trancherait une fois pour toutes.
+- **Un ordre de premier passage.** Dans l’ordre D1 à D13, {{RETOURS}} liens sur {{LIENS}} reviennent vers une décision déjà prise : {{LISTE_DES_RETOURS}}. Après un premier passage, ce sont les décisions à rejouer.
+- **Où porter l’attention.** Les décisions qui créent le plus de problèmes ailleurs : {{PLUS_CREATRICES}}. Celles qui en reçoivent le plus : {{PLUS_RECEPTRICES}}.
+
 **La grille d’une fiche de décision.** Chaque fiche suit les mêmes huit rubriques ; sept viennent d’une tradition de la conception [[architecture-reference]].
 
 @cols 0.2 0.45 0.35
